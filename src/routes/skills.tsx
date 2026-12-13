@@ -36,20 +36,22 @@ export const meta = () => {
 export default function SkillsRoute() {
   if (skills.length === 0) return <NotFound />;
   return (
-    <div className="container page">
-      <PageHeader
-        title="Skills"
-        lead={
-          <>
-            <p>AI エージェント（Claude など）で使うスキルです。各カードから公開先（GitHub など）へ移動します。</p>
-            <p className="page-header__note">
-              スキルについてのお問い合わせは、各スキルの公開先（GitHub の Issues など）か{" "}
-              <ExternalLink href={contactX.url}>{contactX.label}</ExternalLink> で受け付けています。
-            </p>
-          </>
-        }
-      />
-      <SkillGrid skills={skills} headingLevel={2} withIds />
+    <div className="tinted">
+      <div className="container page">
+        <PageHeader
+          title="Skills"
+          lead={
+            <>
+              <p>AI エージェント（Claude など）で使うスキルです。各カードから公開先（GitHub など）へ移動します。</p>
+              <p className="page-header__note">
+                スキルについてのお問い合わせは、各スキルの公開先（GitHub の Issues など）か{" "}
+                <ExternalLink href={contactX.url}>{contactX.label}</ExternalLink> で受け付けています。
+              </p>
+            </>
+          }
+        />
+        <SkillGrid skills={skills} headingLevel={2} withIds />
+      </div>
     </div>
   );
 }

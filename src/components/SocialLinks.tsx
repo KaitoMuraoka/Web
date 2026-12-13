@@ -9,9 +9,10 @@ const icons: Record<SocialKey, IconName> = {
   qiita: "article",
 };
 
-export function SocialLinks({ showLabels = false }: { showLabels?: boolean }) {
+export function SocialLinks({ showLabels = false, variant }: { showLabels?: boolean; variant?: "footer" }) {
+  const className = ["social", showLabels && "social--labeled", variant && `social--${variant}`].filter(Boolean).join(" ");
   return (
-    <ul className={showLabels ? "social social--labeled" : "social"}>
+    <ul className={className}>
       {socialLinks.map((link) => (
         <li key={link.key}>
           <a className="social__link" href={link.url} rel="noopener me" title={link.note} aria-label={showLabels ? undefined : link.label}>

@@ -4,6 +4,9 @@ import type { Route } from "./+types/root";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { NotFound } from "./components/NotFound";
+import "@fontsource/montserrat/latin-500.css";
+import "@fontsource/montserrat/latin-600.css";
+import "@fontsource/montserrat/latin-700.css";
 import "./styles/global.css";
 
 export const links: Route.LinksFunction = () => [
@@ -27,8 +30,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#7acdee" />
         <meta name="author" content="Kaito Muraoka" />
         <Meta />
         <Links />

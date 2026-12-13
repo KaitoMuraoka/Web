@@ -43,32 +43,34 @@ export default function AppsRoute() {
   const filters = platformsWithApps();
 
   return (
-    <div className="container page">
-      <PageHeader title={platform ? appPlatforms[platform].listTitle : "Apps"} lead={<p>個人で開発・公開しているアプリです。</p>} />
-      {filters.length > 0 && (
-        <nav className="filter" aria-label="プラットフォームで絞り込む">
-          <ul className="filter__list">
-            <li>
-              <Link to={paths.apps()} className="filter__link" aria-current={platform ? undefined : "page"}>
-                すべて<span className="filter__count">{apps.length}</span>
-              </Link>
-            </li>
-            {filters.map((p) => (
-              <li key={p}>
-                <Link
-                  to={paths.appsPlatform(appPlatforms[p].listPath)}
-                  className="filter__link"
-                  aria-current={platform === p ? "page" : undefined}
-                >
-                  {appPlatforms[p].label}
-                  <span className="filter__count">{appsOfPlatform(p).length}</span>
+    <div className="tinted">
+      <div className="container page">
+        <PageHeader title={platform ? appPlatforms[platform].listTitle : "Apps"} lead={<p>個人で開発・公開しているアプリです。</p>} />
+        {filters.length > 0 && (
+          <nav className="filter" aria-label="プラットフォームで絞り込む">
+            <ul className="filter__list">
+              <li>
+                <Link to={paths.apps()} className="filter__link" aria-current={platform ? undefined : "page"}>
+                  すべて<span className="filter__count">{apps.length}</span>
                 </Link>
               </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <AppGrid apps={list} headingLevel={2} />
+              {filters.map((p) => (
+                <li key={p}>
+                  <Link
+                    to={paths.appsPlatform(appPlatforms[p].listPath)}
+                    className="filter__link"
+                    aria-current={platform === p ? "page" : undefined}
+                  >
+                    {appPlatforms[p].label}
+                    <span className="filter__count">{appsOfPlatform(p).length}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <AppGrid apps={list} headingLevel={2} />
+      </div>
     </div>
   );
 }

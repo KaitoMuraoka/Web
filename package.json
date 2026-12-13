@@ -11,6 +11,7 @@
     "verify": "tsx scripts/verify.ts"
   },
   "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
     "@react-router/node": "^7.18.7",
     "isbot": "^5.2.5",
     "react": "^19.3.1",

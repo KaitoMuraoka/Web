@@ -1,6 +1,7 @@
 import { ContactNote } from "../components/ContactNote";
 import { ExternalLink } from "../components/ExternalLink";
-import { SocialLinks } from "../components/SocialLinks";
+import { ProfileIntro } from "../components/ProfileIntro";
+import { SectionTitle } from "../components/SectionTitle";
 import { profile, talks, techStack, workHistory } from "../content/profile";
 import { pageMeta } from "../site/meta";
 import { paths } from "../site/paths";
@@ -13,86 +14,110 @@ export const meta = () =>
     image: profile.avatar,
   });
 
+/** 旧サイトの About / Skills / Speaking Experience / Work History を 1 ページにまとめたもの */
 export default function AboutRoute() {
   return (
-    <div className="container page page--narrow about">
-      <header className="about-hero">
-        <img className="about-hero__avatar" src={profile.avatar} alt={`${profile.name} のアバター（とんぼのイラスト）`} width={160} height={160} />
-        <div>
-          <h1>I&apos;m {profile.name}</h1>
-          <p className="about-hero__role">{profile.profession}</p>
+    <div className="about">
+      <section className="section" aria-labelledby="about-title">
+        <div className="container">
+          <SectionTitle id="about-title" level={1}>
+            About
+          </SectionTitle>
+          <ProfileIntro headingLevel={2} />
         </div>
-      </header>
-
-      <section className="about-section" aria-label="プロフィール">
-        {profile.bio.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
-        <SocialLinks showLabels />
       </section>
 
-      <section className="about-section" aria-labelledby="tech-stack">
-        <h2 id="tech-stack">Tech Stack</h2>
-        <ul className="tech-stack">
-          {techStack.map((group) => (
-            <li key={group.name} className="tech-stack__row">
-              <span className="tech-stack__name">{group.name}</span>
-              {group.items && (
-                <ul className="chips" aria-label={`${group.name} の内訳`}>
-                  {group.items.map((item) => (
-                    <li key={item} className="chip">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="about-section" aria-labelledby="speaking">
-        <h2 id="speaking">Speaking Experience</h2>
-        <ol className="timeline">
-          {talks.map((talk) => (
-            <li key={talk.title} className="timeline__item">
-              <h3>{talk.title}</h3>
-              <p>{talk.description}</p>
-              <ul className="inline-links">
-                {talk.links.map((link) => (
-                  <li key={link.url}>
-                    <ExternalLink href={link.url}>{link.label}</ExternalLink>
+      {/* 旧サイトの「Skills」。AI エージェント用の Skills と区別するため Tech Stack と呼ぶ */}
+      <section className="section" aria-labelledby="tech-stack">
+        <div className="container">
+          <SectionTitle id="tech-stack" sub="技術スタック">
+            Tech Stack
+          </SectionTitle>
+          <div className="tech">
+            <div>
+              <h3 className="tech__subtitle">Development</h3>
+              <ul className="tech-stack">
+                {techStack.map((group) => (
+                  <li key={group.name} className="tech-stack__row">
+                    <span className="tech-stack__name">{group.name}</span>
+                    {group.items && (
+                      <ul className="chips" aria-label={`${group.name} の内訳`}>
+                        {group.items.map((item) => (
+                          <li key={item} className="chip">
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
-            </li>
-          ))}
-        </ol>
+            </div>
+            <img className="tech__img" src="/images/skill.jpg" alt="" width={1200} height={800} loading="lazy" />
+          </div>
+        </div>
       </section>
 
-      <section className="about-section" aria-labelledby="work-history">
-        <h2 id="work-history">Work History</h2>
-        <ol className="timeline">
-          {workHistory.map((item) => (
-            <li key={item.period} className="timeline__item">
-              <p className="timeline__period">{item.period}</p>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              {item.highlights && (
-                <ul className="bullets">
-                  {item.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
+      <section className="section" aria-labelledby="speaking">
+        <div className="container">
+          <SectionTitle id="speaking" sub="登壇歴">
+            Speaking Experience
+          </SectionTitle>
+          <ol className="check-list">
+            {talks.map((talk) => (
+              <li key={talk.title} className="check-card">
+                <div className="check-card__body">
+                  <h3 className="check-card__title">{talk.title}</h3>
+                  <p>{talk.description}</p>
+                  <ul className="inline-links">
+                    {talk.links.map((link) => (
+                      <li key={link.url}>
+                        <ExternalLink href={link.url}>{link.label}</ExternalLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      <section className="about-section" aria-labelledby="contact">
-        <h2 id="contact">Contact</h2>
-        <ContactNote />
+      <section className="section" aria-labelledby="work-history">
+        <div className="container">
+          <SectionTitle id="work-history" sub="職歴">
+            Work History
+          </SectionTitle>
+          <ol className="check-list">
+            {workHistory.map((item) => (
+              <li key={item.period} className="check-card">
+                <div className="check-card__body">
+                  <h3 className="check-card__title">
+                    <span className="check-card__period">{item.period}</span>
+                    {item.title}
+                  </h3>
+                  <p>{item.description}</p>
+                  {item.highlights && (
+                    <ul className="bullets">
+                      {item.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="contact">
+        <div className="container container--narrow">
+          <SectionTitle id="contact" sub="ご連絡">
+            Contact
+          </SectionTitle>
+          <ContactNote />
+        </div>
       </section>
     </div>
   );

@@ -249,6 +249,17 @@ enum SupportPage {
 
 `src/site/config.ts` の `SITE_URL` だけを書き換えてください。canonical、OGP、sitemap.xml、robots.txt、構造化データの URL がすべて切り替わります。App Store Connect に登録したサポート URL・プライバシーポリシー URL も新しいドメインに更新し、旧ドメインからのリダイレクトを Netlify 側で設定してください。
 
+## デザイン
+
+旧サイトのデザインを引き継いでいます（`src/styles/global.css`）。
+
+- 色: 水色 `#7acdee`（ブランドカラー）、`#2a3b47`（見出し・フッター）、`#697477`（本文）、`#fafaff`（薄い背景）。カードの番号はピンク `#ff2e71` → 青緑 `#00b1b9` → オレンジ `#ffa400` の順
+- フォント: Montserrat（英数字。`@fontsource/montserrat` で自前配信）＋日本語はシステムフォント
+- トップの「HELLO.」とコーヒーカップ（`src/components/home/HelloHero.tsx`）。旧サイトの ScrollReveal と同じ動き（上から・右から 80px、2 秒）を CSS アニメーションで再現しているので、JavaScript が無効でも表示される。OS の「視差効果を減らす」設定では動かない
+- 中央寄せで下に水色の線がある見出し、「CHECK!」タブ付きのカード、濃い色の 3 列のフッター
+
 ## クレジット
+
+フォントは [Montserrat](https://fonts.google.com/specimen/Montserrat)（SIL Open Font License 1.1）を使用しています。
 
 アイコンは [Remix Icon](https://remixicon.com)（Apache License 2.0）の SVG を使用しています（`src/components/iconPaths.ts`）。
