@@ -1,7 +1,7 @@
 /*
  * サイト全体のスタイル。
  * 旧サイト（sets/CSS/styles.css・accordion.css・speaklink.css）の色・フォント・見出し・カード・
- * 「HELLO.」とコーヒーカップのデザインを引き継いでいる。値は旧 CSS からそのまま拾っている。
+ * 「HELLO.」とコーヒーカップのデザインを引き継いでいる（カードは読みやすさを優先した枠線のデザイン）。値は旧 CSS からそのまま拾っている。
  * 色・余白・文字サイズは CSS 変数（デザイントークン）にまとめ、ダークモードは変数の差し替えで対応する。
  */
 
@@ -13,19 +13,13 @@
   --dark-color: #2a3b47;
   --text-color: #697477;
 
-  /* 旧サイトのカードの番号の色（accordion.css / speaklink.css） */
-  --accent-1: #ff2e71;
-  --accent-2: #00b1b9;
-  --accent-3: #ffa400;
-  --card-text: #443849;
-
   /* 役割ごとの色（ダークモードではここを差し替える） */
   --color-bg: #ffffff;
   --color-tint: var(--white-color); /* 旧サイトの Portfolio セクションの背景 */
   --color-heading: var(--dark-color);
   --color-text: var(--text-color);
   --color-border: #e6e9ef;
-  --color-card: #f9f9f9; /* 白いセクションに置くカード（旧 speaklink の背景に近い色） */
+  --color-card: #f9f9f9; /* 連絡の案内などの囲み */
   --color-chip: var(--white-color);
   --color-focus: var(--dark-color);
   --color-footer-bg: var(--dark-color);
@@ -78,7 +72,6 @@
     --color-chip: #2e3d47;
     --color-focus: var(--first-color);
     --color-footer-bg: #111a1f;
-    --card-text: #e8e3ea;
 
     --status-beta-bg: #12384a;
     --status-beta-fg: #bfe6f7;
@@ -964,36 +957,19 @@ ol {
   color: var(--dark-color);
 }
 
-/* ---------- カード（旧サイトの「CHECK!」タブ付きのカード） ---------- */
+/* ---------- カード ---------- */
+/* iOS アプリ・Web アプリ・スキルのカードで、余白・角丸・文字サイズを揃える */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 2rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
-  counter-reset: card;
 }
 
 .card-grid > li {
   display: flex;
-  counter-increment: card;
-}
-
-/* カードの番号の色は、旧サイトと同じくピンク → 青緑 → オレンジの順に繰り返す */
-.card-grid > li:nth-child(3n + 1),
-.check-list > li:nth-child(3n + 1) {
-  --number-color: var(--accent-1);
-}
-
-.card-grid > li:nth-child(3n + 2),
-.check-list > li:nth-child(3n + 2) {
-  --number-color: var(--accent-2);
-}
-
-.card-grid > li:nth-child(3n),
-.check-list > li:nth-child(3n) {
-  --number-color: var(--accent-3);
 }
 
 .card-grid--featured {
@@ -1007,48 +983,20 @@ ol {
 }
 
 .card {
-  position: relative;
   display: flex;
-  flex-direction: column;
   width: 100%;
-  padding-top: 24px;
-  color: var(--card-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  overflow: hidden;
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
-.card__tab,
-.check-card::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 96px;
-  height: 24px;
-  border-radius: 12px 13px 0 0;
-  background: var(--color-card);
-  color: var(--card-text);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+.card:hover {
+  border-color: var(--first-color);
 }
 
-/* タブの右側の斜めの部分 */
-.card__tab::after,
-.check-card::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 92px;
-  width: 0;
-  height: 0;
-  border-top: solid 20px transparent;
-  border-left: solid 20px var(--color-card);
-}
-
-.card:target .card__link {
+.card:target {
   outline: 3px solid var(--first-color);
   outline-offset: 2px;
 }
@@ -1056,10 +1004,7 @@ ol {
 .card__link {
   display: flex;
   flex-direction: column;
-  flex: 1;
   width: 100%;
-  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
-  background: var(--color-card);
   color: inherit;
   text-decoration: none;
 }
@@ -1068,16 +1013,16 @@ ol {
   color: inherit;
 }
 
-.card__link:hover .card__title {
-  color: var(--first-color);
+.card__link:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-card);
 }
 
 .card__media {
-  margin: 1rem 1rem 0;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
-  overflow: hidden;
   background: var(--color-tint);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
 }
 
 .card__thumbnail {
@@ -1091,7 +1036,7 @@ ol {
   place-items: center;
   width: 100%;
   height: 100%;
-  background: color-mix(in srgb, var(--accent) 22%, var(--color-bg));
+  background: color-mix(in srgb, var(--accent) 18%, var(--color-bg));
 }
 
 .card__icon-stage .app-icon {
@@ -1104,40 +1049,23 @@ ol {
   flex-direction: column;
   gap: 6px;
   flex: 1;
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 16px;
 }
 
 .card__eyebrow {
   font-size: var(--small-font-size);
-  color: var(--color-text);
-}
-
-.card__category {
   font-weight: 600;
 }
 
-/* 旧サイトの「01」「02」…の番号 */
 .card__title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
   margin: 0;
-  color: var(--card-text);
-  font-size: 1.0625rem;
-  line-height: 1.4;
+  color: var(--color-heading);
+  font-size: 1.125rem;
+  line-height: 1.45;
 }
 
-.card-grid .card__title::before {
-  content: counter(card, decimal-leading-zero) / "";
-  flex: none;
-  color: var(--number-color);
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.card__title .icon--external {
-  margin-left: -0.4rem;
+.card__link:hover .card__title {
+  color: var(--first-color);
 }
 
 .card__badges:empty {
@@ -1146,12 +1074,11 @@ ol {
 
 .card__tagline {
   margin: 0;
-  color: var(--color-text);
 }
 
 .card__meta {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .card__meta:empty {
@@ -1569,61 +1496,39 @@ ol {
   font-weight: 600;
 }
 
-/* 登壇歴・職歴のカード（旧サイトの CHECK! カード。中身は最初から表示する） */
+/* 登壇歴・職歴のカード（作品のカードと同じ枠） */
 .check-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 2rem;
+  gap: 20px;
   list-style: none;
   margin: 0;
   padding: 0;
-  counter-reset: check;
 }
 
 .check-card {
-  position: relative;
-  padding-top: 24px;
-  counter-increment: check;
-  color: var(--card-text);
-}
-
-.check-card::before {
-  content: "CHECK!";
+  display: flex;
 }
 
 .check-card__body {
-  height: 100%;
-  padding: 1.5rem;
-  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
-  background: var(--color-card);
-}
-
-.check-card__body p {
-  color: var(--color-text);
+  width: 100%;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
 }
 
 .check-card__title {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--card-text);
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.check-card__title::before {
-  content: counter(check, decimal-leading-zero) / "";
-  flex: none;
-  color: var(--number-color);
-  font-size: 2.5rem;
-  font-weight: 500;
-  line-height: 1;
+  color: var(--color-heading);
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 
 .check-card__period {
   display: block;
+  margin-bottom: 2px;
   font-size: var(--small-font-size);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text);
 }
 

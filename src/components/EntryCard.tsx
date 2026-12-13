@@ -52,10 +52,6 @@ export function EntryCard({
   );
   return (
     <article className="card" id={id}>
-      {/* 旧サイトのカードの「CHECK!」タブ（装飾） */}
-      <span className="card__tab" aria-hidden="true">
-        CHECK!
-      </span>
       {external ? (
         <a className="card__link" href={href} rel="noopener">
           {body}
