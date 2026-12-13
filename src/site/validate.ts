@@ -1,0 +1,115 @@
+import { allApps } from "../content/apps";
+import { skills } from "../content/skills";
+import type { App, Skill } from "../content/types";
+import { appPlatforms, platformKeys } from "../platforms/registry";
+
+/**
+ * 作品データの検証。ビルド（react-router.config.ts の prerender）と `npm run verify` の両方から呼ばれ、
+ * 問題があれば例外を投げてビルドを失敗させる。
+ */
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** /apps/ 直下で、アプリの slug に使えない名前（プラットフォーム別一覧のパス） */
+export function reservedAppSlugs(): string[] {
+  return platformKeys.map((p) => appPlatforms[p].listPath);
+}
+
+export function findContentErrors(
+  apps: readonly App[] = allApps,
+  skillList: readonly Skill[] = skills,
+): string[] {
+  const errors: string[] = [];
+  const reserved = reservedAppSlugs();
+
+  // プラットフォームのレジストリ
+  for (const dup of duplicates(reserved)) {
+    errors.push(`appPlatforms: 一覧のパス "${dup}" が複数のプラットフォームで使われています`);
+  }
+  for (const listPath of reserved) {
+    if (!SLUG_PATTERN.test(listPath)) errors.push(`appPlatforms: 一覧のパス "${listPath}" は小文字英数字とハイフンだけにしてください`);
+  }
+
+  // Apps
+  for (const dup of duplicates(apps.map((a) => a.slug))) {
+    errors.push(`apps: slug "${dup}" が重複しています（slug は Apps の中で一意にしてください）`);
+  }
+  for (const app of apps) {
+    const where = `apps/${app.slug}`;
+    if (!(app.platform in appPlatforms)) errors.push(`${where}: platform "${app.platform}" がレジストリに登録されていません`);
+    if (reserved.includes(app.slug)) {
+      errors.push(`${where}: slug "${app.slug}" は予約語です（/apps/${app.slug}/ はプラットフォーム別の一覧に使われています）`);
+    }
+    errors.push(...entryErrors(where, app));
+    if (!COLOR_PATTERN.test(app.themeColor)) errors.push(`${where}: themeColor は #rrggbb 形式にしてください`);
+    if (app.platform === "ios") {
+      if (app.distribution === "external" && !app.externalUrl) {
+        errors.push(`${where}: distribution が "external" のときは externalUrl が必要です`);
+      }
+      if (app.appStoreId && !/^\d+$/.test(app.appStoreId)) errors.push(`${where}: appStoreId は数字だけにしてください`);
+      for (const url of [app.appStoreUrl, app.externalUrl]) {
+        if (url !== undefined && !isHttpUrl(url)) errors.push(`${where}: URL "${url}" が正しくありません`);
+      }
+    }
+    if (app.platform === "web" && app.url !== undefined && !isHttpUrl(app.url)) {
+      errors.push(`${where}: url "${app.url}" が正しくありません`);
+    }
+  }
+
+  // Skills
+  for (const dup of duplicates(skillList.map((s) => s.slug))) {
+    errors.push(`skills: slug "${dup}" が重複しています（slug は Skills の中で一意にしてください）`);
+  }
+  for (const skill of skillList) {
+    const where = `skills/${skill.slug}`;
+    errors.push(...entryErrors(where, skill));
+    if (!isHttpUrl(skill.url)) errors.push(`${where}: url（公開先）は必須です。http(s) の URL を指定してください`);
+  }
+
+  return errors;
+}
+
+export function validateContent(): void {
+  const errors = findContentErrors();
+  if (errors.length > 0) {
+    throw new Error(`作品データにエラーがあります:\n${errors.map((e) => `  - ${e}`).join("\n")}`);
+  }
+}
+
+function entryErrors(
+  where: string,
+  entry: { slug: string; name: string; publishedAt?: string; links: { url: string }[]; thumbnail: string },
+): string[] {
+  const errors: string[] = [];
+  if (!SLUG_PATTERN.test(entry.slug)) errors.push(`${where}: slug は小文字英数字とハイフンだけにしてください`);
+  if (!entry.name.trim()) errors.push(`${where}: name が空です`);
+  if (entry.publishedAt !== undefined && !DATE_PATTERN.test(entry.publishedAt)) {
+    errors.push(`${where}: publishedAt は YYYY-MM-DD 形式にしてください`);
+  }
+  if (!entry.thumbnail.startsWith("/")) errors.push(`${where}: thumbnail は public/ 以下のパス（/ から始まる）にしてください`);
+  for (const link of entry.links) {
+    if (!isHttpUrl(link.url)) errors.push(`${where}: リンク "${link.url}" が正しくありません`);
+  }
+  return errors;
+}
+
+function duplicates(values: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const dups = new Set<string>();
+  for (const v of values) {
+    if (seen.has(v)) dups.add(v);
+    seen.add(v);
+  }
+  return [...dups];
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}

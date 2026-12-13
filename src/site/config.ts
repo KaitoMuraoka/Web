@@ -1,0 +1,24 @@
+/**
+ * サイト全体の設定。
+ * 独自ドメインへ移るときは SITE_URL だけを書き換える。canonical、OGP、sitemap、robots.txt、
+ * 構造化データの URL はすべてここから作られる。末尾にスラッシュは付けない。
+ */
+export const SITE_URL = "https://tontonbo.netlify.app";
+
+export const SITE_NAME = "とんとんぼ";
+
+export const SITE_TAGLINE = "アプリと AI エージェントのスキルを作っています";
+
+export const SITE_DESCRIPTION =
+  "個人開発者「とんとんぼ（Kaito Muraoka）」のポートフォリオ。iOS アプリ・Web アプリと、AI エージェント用のスキルを紹介しています。";
+
+/** OGP の既定画像（public/ 以下のパス） */
+export const DEFAULT_OG_IMAGE = "/images/og-default.png";
+
+export const COPYRIGHT_HOLDER = "Kaito Muraoka";
+
+/** パス（/apps/ など）を絶対 URL にする */
+export function absoluteUrl(path: string): string {
+  if (/^https?:\/\//.test(path)) return path;
+  return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}

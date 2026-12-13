@@ -1,9 +1,254 @@
 [![Netlify Status](https://api.netlify.com/api/v1/badges/1e370238-0a58-4917-87c4-ced1bccf548a/deploy-status)](https://app.netlify.com/sites/tontonbo/deploys)
-# My-WebSite
-This is my website. Please take a look if you like!
 
-## Icon
+# とんとんぼ
 
-アイコンは以下のサイトを使用しています。
+個人開発者「とんとんぼ（Kaito Muraoka）」のポートフォリオサイトです。作ったもの（Apps / Skills）を紹介し、アプリのサポートページとプライバシーポリシーを置いています。
 
-[REMIX ICON v4.3.0](https://remixicon.com)
+- 公開 URL: https://tontonbo.netlify.app/
+- 構成: Vite + React + TypeScript + React Router v7（framework mode、`ssr: false` + `prerender`）
+- 出力: すべてのページを静的 HTML としてプリレンダリングし、Netlify で配信（バックエンドなし）
+
+## 目次
+
+- [ローカルでの開発](#ローカルでの開発)
+- [ディレクトリ構成](#ディレクトリ構成)
+- [URL の一覧](#url-の一覧)
+- [アプリを追加する](#アプリを追加する)
+- [スキルを追加する](#スキルを追加する)
+- [画像の差し替え](#画像の差し替え)
+- [アプリのプラットフォームを追加する](#アプリのプラットフォームを追加する)
+- [カテゴリを追加する](#カテゴリを追加する)
+- [iOS アプリからサポートページを開く](#ios-アプリからサポートページを開く)
+- [Netlify 側の設定](#netlify-側の設定)
+- [ドメインを変えるとき](#ドメインを変えるとき)
+
+## ローカルでの開発
+
+Node.js 22 以上と npm を使います。
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+開発サーバー（http://localhost:5173/）が起動します。
+
+```bash
+npm run build
+```
+
+`build/client/` に静的サイトを出力します。作品データに問題（slug の重複、予約語との衝突など）があると、ここで失敗します。
+
+```bash
+npm run verify
+```
+
+ビルド結果を検証します（全ページが本文入りで出力されているか、フォームがあるか、など）。`npm run build` の後に実行してください。`TODO(owner)` が残っているページは警告として表示されます。
+
+```bash
+npm run lint
+```
+
+ESLint と TypeScript の型チェックを実行します。
+
+## ディレクトリ構成
+
+```
+src/
+  content/              作品データ（サイトの単一の情報源）
+    types.ts            データの型
+    apps/ios.ts         iOS アプリ
+    apps/web.ts         Web アプリ
+    apps/index.ts       全アプリをまとめる
+    skills.ts           AI エージェント用スキル
+    profile.ts          自己紹介・SNS・技術スタック・登壇歴・職歴・連絡先（X）
+    privacy.ts          共通のプライバシーポリシー（下書き）
+    catalog.ts          並び替え・検索などのヘルパー
+  platforms/
+    registry.tsx        アプリのプラットフォームのレジストリ（appPlatforms）
+    ios/, web/          プラットフォームごとのカードと詳細ページ
+  site/
+    config.ts           SITE_URL などのサイト設定
+    paths.ts            URL の組み立て（末尾スラッシュあり）
+    pages.ts            作品データから出力するページを列挙（prerender と sitemap に使う）
+    categories.tsx      カテゴリ（Apps / Skills）のレジストリ
+    validate.ts         作品データの検証
+    meta.ts             title・description・canonical・OGP
+  routes.ts             ルート定義
+  routes/               各ページ
+  components/           共通コンポーネント
+  styles/global.css     スタイル（CSS 変数でデザイントークンとダークモードを管理）
+scripts/
+  postbuild.ts          sitemap.xml・robots.txt・404.html を出力
+  verify.ts             ビルド結果の検証
+public/                 画像など（そのまま配信される）
+netlify.toml            Netlify の設定
+```
+
+## URL の一覧
+
+| URL | 内容 | 出力される条件 |
+| --- | --- | --- |
+| `/` | トップ | 常に |
+| `/apps/` | アプリ一覧 | 常に |
+| `/apps/ios/`, `/apps/web/` | プラットフォーム別の一覧 | そのプラットフォームのアプリが 1 件以上 |
+| `/apps/:slug/` | アプリの詳細 | アプリごと |
+| `/apps/:slug/support/` | サポート（FAQ ＋ フォーム） | `support` を設定したアプリ |
+| `/apps/:slug/support/thanks/` | 送信完了 | `support` を設定したアプリ |
+| `/apps/:slug/privacy/` | アプリ別プライバシーポリシー | `privacy` を設定したアプリ |
+| `/skills/` | スキル一覧（`/skills/#slug` で個別のスキルを指せる） | スキルが 1 件以上 |
+| `/privacy/` | 共通のプライバシーポリシー | 常に |
+| `/about/` | 自己紹介 | 常に |
+| `/404/`（`/404.html`） | Not Found | 常に |
+
+**一度公開した URL は変えないでください。** iOS アプリのサポート URL とプライバシーポリシー URL は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
+
+## アプリを追加する
+
+1. **データファイルに 1 件追加する**
+   iOS アプリは `src/content/apps/ios.ts`、Web アプリは `src/content/apps/web.ts` に追加します。項目の意味は `src/content/types.ts` のコメントを参照してください。
+   - `slug` は URL になります（小文字英数字とハイフン）。Apps の中で一意にし、`ios`・`web` などプラットフォーム一覧のパスは使えません（ビルドが失敗します）。
+   - 並び順は `featured` → `order`（小さい順）→ `publishedAt`（新しい順）です。
+   - `featured: true` にするとトップの「注目の作品」に出ます。
+   - iOS アプリで、コミュニティなど外部のアプリは `distribution: "external"` と `externalUrl` を設定します（詳細ページで公式サイトへ誘導します）。
+2. **アイコン・サムネイル・スクリーンショットを置く**（[画像の差し替え](#画像の差し替え)）
+3. **必要なら `support` と `privacy` を設定する**
+   - `support: { faq: [...] }` を設定すると、`/apps/:slug/support/` とお問い合わせフォーム（Netlify Forms、フォーム名 `support-{slug}`）が生成されます。
+   - `privacy: { dataCollected, thirdPartyServices, notes, lastUpdated }` を設定すると、`/apps/:slug/privacy/` が生成されます。`dataCollected` や `thirdPartyServices` を空配列にすると「収集しません」「利用していません」と表示されるので、事実を確認してから空にしてください。
+4. **確認してデプロイする**
+   ```bash
+   npm run build
+   ```
+   ```bash
+   npm run verify
+   ```
+   `main` にマージすると Netlify が自動でデプロイします。
+5. **iOS アプリの場合は App Store Connect に URL を登録する**
+   - サポート URL: `https://tontonbo.netlify.app/apps/{slug}/support/`
+   - プライバシーポリシー URL: `https://tontonbo.netlify.app/apps/{slug}/privacy/`
+
+## スキルを追加する
+
+1. `src/content/skills.ts` に 1 件追加します。公開先の `url`（GitHub リポジトリなど）は必須です。`targets` には対応するエージェントやツール（例: `["Claude", "Claude Code"]`）を書きます。
+2. サムネイル（`thumbnail`。「注目の作品」に出すときに使う 16:9 の画像）を `public/images/skills/{slug}/` などに置きます。アイコン（`icon`）は任意で、無ければ名前の頭文字を表示します。
+3. デプロイします。
+
+スキルには詳細ページを作りません。`/skills/` の一覧のカードから公開先へ直接リンクします。最初の 1 件を追加すると、`/skills/`、ナビゲーションの「Skills」、トップの Skills セクションが自動で表示されます。
+
+## 画像の差し替え
+
+今の画像はプレースホルダーです。同じパスに同じ形式で上書きすれば、コードの変更は不要です（パスを変える場合はデータファイルも書き換えてください）。
+
+| 画像 | パス | 推奨サイズ |
+| --- | --- | --- |
+| アプリアイコン（iOS） | `public/images/apps/{slug}/icon.png` | 512×512 の正方形（角丸はサイト側で付けるので、角丸なしの画像） |
+| サムネイル（一覧の大きいカード・詳細ページ・OGP 画像） | `public/images/apps/{slug}/thumbnail.png` | 1200×675（16:9）。OGP に使うので PNG か JPEG |
+| スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | 縦長の端末スクリーンショット（何枚でも可。データの `screenshots` に並べる） |
+| サイト既定の OGP 画像 | `public/images/og-default.png` | 1200×630 |
+| App Store バッジ | `public/badges/app-store-ja.svg` | Apple 公式バッジ（日本語版）を改変せずに置く。縦横比が変わる場合は `src/platforms/ios/AppStoreBadge.tsx` の width / height を合わせる |
+| ロゴ・アバター | `public/images/tonfly.png` | 既存のとんぼの画像 |
+
+## アプリのプラットフォームを追加する
+
+例として macOS を追加する場合:
+
+1. **ユニオン型に追加する**（`src/content/types.ts`）
+   ```ts
+   export type MacApp = AppBase & {
+     platform: "macos";
+     icon: string;
+     appStoreUrl?: string;
+   };
+   export type App = IosApp | WebApp | MacApp;
+   ```
+   ここで止めると、`src/platforms/registry.tsx` がコンパイルエラーになります（登録漏れの検出）。
+2. **レジストリに登録する**（`src/platforms/registry.tsx` の `appPlatforms`）
+   ```ts
+   macos: {
+     label: "macOS",
+     listPath: "macos",       // /apps/macos/。アプリの slug には使えなくなる
+     listTitle: "macOS アプリ",
+     Card: MacAppCard,
+     Detail: MacAppDetail,
+     structuredData: (app, pageUrl) => ({ ... }),
+   },
+   ```
+3. **カードと詳細のコンポーネントを作る**（`src/platforms/macos/`）
+   既存の `src/platforms/web/` をコピーして作ると早いです。カードは共通の枠 `EntryCard`、詳細は共通レイアウト `AppDetailLayout` を使うと、見た目がほかのプラットフォームと揃います。
+4. **データファイルを作る**（任意）: `src/content/apps/macos.ts` を作り、`src/content/apps/index.ts` で `allApps` に足します。
+
+ルート（`/apps/macos/`）、一覧の絞り込み、プリレンダリング、sitemap、検証はレジストリから自動で作られます。アプリが 0 件のあいだは `/apps/macos/` も絞り込みも出ません。
+
+## カテゴリを追加する
+
+Apps / Skills と並ぶカテゴリ（例: OSS ライブラリ）を追加する手順です。
+
+1. **型を作る**: `src/content/types.ts` に型（例: `Library`）を追加します。`EntryBase` をもとにすると並び順やステータス表示を流用できます。
+2. **データファイルを作る**: `src/content/libraries.ts` を作り、`src/content/catalog.ts` で `sortEntries` した一覧を export します。
+3. **ページを作る**: `src/routes/libraries.tsx`（一覧）などを作り、`src/routes.ts` にルートを追加します。
+4. **URL を足す**: `src/site/paths.ts` に URL の組み立て関数を、`src/site/pages.ts` の `getSitePages()` にページを追加します（0 件なら追加しない）。これでプリレンダリングと sitemap に載ります。
+5. **カテゴリのレジストリに登録する**: `src/site/categories.tsx` の `categories` に 1 件追加し、トップに出すセクションのコンポーネント（`src/components/home/`）を作ります。ナビゲーションとトップは、作品が 1 件以上あるカテゴリだけを表示します。
+6. **注目の作品に出す場合**: `src/content/catalog.ts` の `featuredEntries()` と `src/components/FeaturedCard.tsx` に追加します。
+7. **検証を足す**: `src/site/validate.ts` に slug の重複チェックなどを、`scripts/verify.ts` に出力のチェックを追加します。
+
+## iOS アプリからサポートページを開く
+
+サポートページは URL クエリ `app_version`・`os_version`・`device` を読み取り、フォームの hidden 項目に入れます。アプリの設定画面などから次のように開くと、バージョン情報が問い合わせに添付されます。
+
+```swift
+import UIKit
+
+enum SupportPage {
+    /// 例: https://tontonbo.netlify.app/apps/passwordbox/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
+    @MainActor
+    static func url(slug: String) -> URL? {
+        var components = URLComponents(string: "https://tontonbo.netlify.app/apps/\(slug)/support/")
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
+        let build = info?["CFBundleVersion"] as? String ?? "unknown"
+        components?.queryItems = [
+            URLQueryItem(name: "app_version", value: "\(version) (\(build))"),
+            URLQueryItem(name: "os_version", value: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"),
+            URLQueryItem(name: "device", value: deviceIdentifier()),
+        ]
+        // URLComponents は "+" をエンコードしないが、ページ側では "+" が空白として読まれるため明示的にエンコードする
+        components?.percentEncodedQuery = components?.percentEncodedQuery?
+            .replacingOccurrences(of: "+", with: "%2B")
+        return components?.url
+    }
+
+    /// 端末の機種 ID（例: "iPhone16,2"）
+    private static func deviceIdentifier() -> String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        return withUnsafeBytes(of: &systemInfo.machine) { buffer in
+            String(decoding: buffer.prefix(while: { $0 != 0 }), as: UTF8.self)
+        }
+    }
+}
+
+// SwiftUI での使い方
+// if let url = SupportPage.url(slug: "passwordbox") {
+//     Link("お問い合わせ", destination: url)
+// }
+```
+
+## Netlify 側の設定
+
+`netlify.toml` でビルドコマンド（`npm run build`）、公開ディレクトリ（`build/client`）、Node のバージョン、404 の扱いを設定しています。管理画面では次の作業が必要です。
+
+1. **フォーム検出を有効にする**: Site configuration → Forms → **Enable form detection**。有効にした後のデプロイから、各アプリのフォーム（`support-{slug}`）が Forms の一覧に表示されます。表示されない場合は、有効化後にもう一度デプロイしてください。
+2. **フォーム通知（メール）を設定する**: Site configuration → Notifications → Emails and webhooks → **Form submission notifications** → Add notification → Email notification。通知先のメールアドレスを入力し、フォームは「Any form」か、アプリごとのフォームを選びます。新しいアプリでサポートを有効にしたときは、「Any form」にしていない場合は通知の追加を忘れないでください。
+3. （任意）Forms のスパムフィルター設定を確認する。フォームにはハニーポット（`bot-field`）を入れています。
+4. デプロイ後に、末尾スラッシュなしの URL（例: `/about`）が `/about/` にリダイレクトされること、存在しない URL で 404 ページが表示されることを確認してください。
+
+## ドメインを変えるとき
+
+`src/site/config.ts` の `SITE_URL` だけを書き換えてください。canonical、OGP、sitemap.xml、robots.txt、構造化データの URL がすべて切り替わります。App Store Connect に登録したサポート URL・プライバシーポリシー URL も新しいドメインに更新し、旧ドメインからのリダイレクトを Netlify 側で設定してください。
+
+## クレジット
+
+アイコンは [Remix Icon](https://remixicon.com)（Apache License 2.0）の SVG を使用しています（`src/components/iconPaths.ts`）。
