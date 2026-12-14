@@ -1,0 +1,21 @@
+# Netlify の設定。ビルドは `npm run build`、公開ディレクトリは React Router の静的出力先。
+[build]
+  command = "npm run build"
+  publish = "build/client"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 存在しないパスには 404 ページを返す。
+# 既存のファイル（/apps/passwordbox/index.html など）があるパスにはこのルールは適用されない（シャドーイング）。
+# 末尾スラッシュなし（/about）でアクセスされた場合は、Netlify が /about/ へ 301 リダイレクトする。
+# ここでスラッシュの付け外しをするリダイレクトを書くとループの原因になるため、書かないこと。
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
