@@ -53,6 +53,10 @@ export function findContentErrors(
         if (url !== undefined && !isHttpUrl(url)) errors.push(`${where}: URL "${url}" が正しくありません`);
       }
     }
+    if (app.platform === "macos") {
+      if (app.appStoreId && !/^\d+$/.test(app.appStoreId)) errors.push(`${where}: appStoreId は数字だけにしてください`);
+      if (app.appStoreUrl !== undefined && !isHttpUrl(app.appStoreUrl)) errors.push(`${where}: URL "${app.appStoreUrl}" が正しくありません`);
+    }
     if (app.platform === "web" && app.url !== undefined && !isHttpUrl(app.url)) {
       errors.push(`${where}: url "${app.url}" が正しくありません`);
     }

@@ -92,11 +92,22 @@ export type WebApp = AppBase & {
   url?: string;
 };
 
+export type MacApp = AppBase & {
+  platform: "macos";
+  /** アプリアイコン（public/ 以下のパス。macOS のアイコンは形と影を含むので、角丸を付けずにそのまま表示する） */
+  icon: string;
+  /** App Store の ID（数字のみ） */
+  appStoreId?: string;
+  appStoreUrl?: string;
+  /** 動作環境。例: "macOS 15.0 以降" */
+  minimumOs?: string;
+};
+
 /**
  * アプリのユニオン型。プラットフォームを追加するときは、ここに型を 1 つ追加し、
  * src/platforms/registry.tsx の appPlatforms に登録する（登録漏れはコンパイルエラーになる）。
  */
-export type App = IosApp | WebApp;
+export type App = IosApp | MacApp | WebApp;
 
 export type AppPlatform = App["platform"];
 

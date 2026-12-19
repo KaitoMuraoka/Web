@@ -3,6 +3,8 @@ import { profile } from "../content/profile";
 import { absoluteUrl } from "../site/config";
 import { IosAppCard } from "./ios/IosAppCard";
 import { IosAppDetail } from "./ios/IosAppDetail";
+import { MacAppCard } from "./macos/MacAppCard";
+import { MacAppDetail } from "./macos/MacAppDetail";
 import type { PlatformDefinition } from "./types";
 import { WebAppCard } from "./web/WebAppCard";
 import { WebAppDetail } from "./web/WebAppDetail";
@@ -32,6 +34,21 @@ export const appPlatforms = {
       ...(app.appStoreUrl ? { installUrl: app.appStoreUrl, downloadUrl: app.appStoreUrl } : {}),
       // コミュニティのアプリ（external）は作者を名乗らない
       ...(app.distribution === "own" ? { author: author() } : {}),
+    }),
+  },
+  macos: {
+    label: "macOS",
+    listPath: "macos",
+    listTitle: "macOS アプリ",
+    Card: MacAppCard,
+    Detail: MacAppDetail,
+    structuredData: (app, pageUrl) => ({
+      ...baseStructuredData(app, pageUrl),
+      "@type": "SoftwareApplication",
+      applicationCategory: "DesktopApplication",
+      operatingSystem: "macOS",
+      ...(app.appStoreUrl ? { installUrl: app.appStoreUrl, downloadUrl: app.appStoreUrl } : {}),
+      author: author(),
     }),
   },
   web: {

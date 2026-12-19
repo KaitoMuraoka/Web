@@ -4,5 +4,63 @@ import type { Skill } from "./types";
  * AI エージェント用スキルのデータ。
  * スキルには詳細ページを作らない。/skills/ の一覧のカードから、url（公開先）へ直接リンクする。
  * 0 件のあいだは /skills/ を生成せず、トップとナビゲーションにも表示しない。
+ * 公開日は確認できていないので、publishedAt は記入していない。
  */
-export const skills: Skill[] = [];
+export const skills: Skill[] = [
+  {
+    slug: "skimmable-replies",
+    name: "skimmable-replies",
+    tagline: "Claude の応答を、結論が先で流し読みしやすい形にする Claude Code プラグイン",
+    status: "active",
+    featured: false,
+    order: 1,
+    tags: ["Claude Code", "プラグイン", "フック"],
+    thumbnail: "/images/skills/thumbnail.png",
+    links: [],
+    url: "https://github.com/KaitoMuraoka/skimmable-replies",
+    targets: ["Claude Code"],
+    license: "MIT",
+  },
+  {
+    slug: "nihongo-de-ok",
+    name: "nihongo-de-ok（日本語でおk）",
+    tagline: "Claude Code が日本語以外で応答したら、日本語で書き直させるプラグイン",
+    status: "active",
+    featured: false,
+    order: 2,
+    tags: ["Claude Code", "プラグイン", "フック", "日本語"],
+    thumbnail: "/images/skills/thumbnail.png",
+    links: [],
+    url: "https://github.com/KaitoMuraoka/nihongo-de-ok",
+    targets: ["Claude Code"],
+    license: "MIT",
+  },
+  {
+    slug: "implement-issue",
+    name: "implement-issue",
+    tagline: "GitHub Issue の実装から、シミュレータでの確認、レビュー、コミットまでを進める Agent Skill",
+    status: "active",
+    featured: false,
+    order: 3,
+    tags: ["Agent Skills", "GitHub", "iOS", "Android"],
+    thumbnail: "/images/skills/thumbnail.png",
+    links: [],
+    url: "https://github.com/KaitoMuraoka/implement-issue",
+    targets: ["Agent Skills", "Claude Code"],
+    license: "MIT",
+  },
+  {
+    slug: "pr-body-sync",
+    name: "pr-body-sync",
+    tagline: "実装とずれた PR 本文を、ブランチの変更内容に合わせて修正する Agent Skill",
+    status: "active",
+    featured: false,
+    order: 4,
+    tags: ["Agent Skills", "GitHub", "Pull Request"],
+    thumbnail: "/images/skills/thumbnail.png",
+    links: [],
+    url: "https://github.com/KaitoMuraoka/pr-body-sync",
+    targets: ["Agent Skills", "Claude Code"],
+    license: "MIT",
+  },
+];
