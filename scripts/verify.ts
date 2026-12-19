@@ -78,7 +78,6 @@ for (const app of apps) {
   }
 }
 for (const skill of skills) {
-  check(existsSync(join(PUBLIC_DIR, skill.thumbnail)), `skills/${skill.slug}: 画像 public${skill.thumbnail} がありません`);
   if (skill.icon) check(existsSync(join(PUBLIC_DIR, skill.icon)), `skills/${skill.slug}: 画像 public${skill.icon} がありません`);
 }
 

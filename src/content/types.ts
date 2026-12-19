@@ -23,14 +23,12 @@ export type EntryBase = {
   /** 詳細ページの本文。空行で段落を区切る（Markdown は使わない） */
   description: string;
   status: Status;
-  /** トップの「注目の作品」に出すか */
-  featured: boolean;
   /** 並び順（小さいほど先） */
   order: number;
   /** 公開日（YYYY-MM-DD） */
   publishedAt?: string;
   tags: string[];
-  /** public/ 以下のパス（/images/... の形）。一覧の大きいカードや OGP 画像に使う。16:9 推奨 */
+  /** public/ 以下のパス（/images/... の形）。アプリの詳細ページと OGP 画像に使う。16:9 推奨 */
   thumbnail: string;
   /** 詳細ページのアクセント色（#rrggbb） */
   themeColor: string;
@@ -115,8 +113,8 @@ export type AppOf<P extends AppPlatform> = Extract<App, { platform: P }>;
 
 // ---------- Skills ----------
 
-/** スキルは詳細ページを作らないので、詳細ページ用の項目（description、themeColor）は持たない */
-export type Skill = Omit<EntryBase, "description" | "themeColor"> & {
+/** スキルは詳細ページを作らないので、詳細ページ用の項目（description、themeColor、thumbnail）は持たない */
+export type Skill = Omit<EntryBase, "description" | "themeColor" | "thumbnail"> & {
   /** カードのリンク先（GitHub リポジトリなどの公開先）。必須 */
   url: string;
   /** 対応するエージェントやツール。例: ["Claude", "Claude Code"] */

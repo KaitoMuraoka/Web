@@ -84,7 +84,7 @@ export function validateContent(): void {
 
 function entryErrors(
   where: string,
-  entry: { slug: string; name: string; publishedAt?: string; links: { url: string }[]; thumbnail: string },
+  entry: { slug: string; name: string; publishedAt?: string; links: { url: string }[]; thumbnail?: string },
 ): string[] {
   const errors: string[] = [];
   if (!SLUG_PATTERN.test(entry.slug)) errors.push(`${where}: slug は小文字英数字とハイフンだけにしてください`);
@@ -92,7 +92,7 @@ function entryErrors(
   if (entry.publishedAt !== undefined && !DATE_PATTERN.test(entry.publishedAt)) {
     errors.push(`${where}: publishedAt は YYYY-MM-DD 形式にしてください`);
   }
-  if (!entry.thumbnail.startsWith("/")) errors.push(`${where}: thumbnail は public/ 以下のパス（/ から始まる）にしてください`);
+  if (entry.thumbnail !== undefined && !entry.thumbnail.startsWith("/")) errors.push(`${where}: thumbnail は public/ 以下のパス（/ から始まる）にしてください`);
   for (const link of entry.links) {
     if (!isHttpUrl(link.url)) errors.push(`${where}: リンク "${link.url}" が正しくありません`);
   }

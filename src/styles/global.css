@@ -972,16 +972,6 @@ ol {
   display: flex;
 }
 
-.card-grid--featured {
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 720px) {
-  .card-grid--featured {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 .card {
   display: flex;
   width: 100%;
