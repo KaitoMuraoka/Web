@@ -972,16 +972,6 @@ ol {
   display: flex;
 }
 
-.card-grid--featured {
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 720px) {
-  .card-grid--featured {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 .card {
   display: flex;
   width: 100%;
@@ -1092,6 +1082,13 @@ ol {
   object-fit: cover;
 }
 
+/* macOS のアイコンは形と影を画像に含むので、角丸と背景を付けない */
+.app-icon--mac {
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+}
+
 .skill-card__head {
   display: flex;
   align-items: center;
@@ -1161,13 +1158,16 @@ ol {
 }
 
 @media (min-width: 720px) {
-  .app-detail--ios .app-hero {
+  .app-detail--ios .app-hero,
+  .app-detail--macos .app-hero {
     grid-template-columns: 112px 1fr;
     column-gap: 24px;
   }
 
   .app-detail--ios .app-hero__actions,
-  .app-detail--ios .app-hero__notice {
+  .app-detail--ios .app-hero__notice,
+  .app-detail--macos .app-hero__actions,
+  .app-detail--macos .app-hero__notice {
     grid-column: 2;
   }
 }
@@ -1281,6 +1281,19 @@ ol {
 @media (max-width: 480px) {
   .screenshots__item img {
     height: 360px;
+  }
+}
+
+/* macOS のスクリーンショットは横長なので、高さを抑えて角丸を小さくする */
+.app-detail--macos .screenshots__item img {
+  height: 360px;
+  border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+  .app-detail--macos .screenshots__item img {
+    height: auto;
+    width: 85vw;
   }
 }
 

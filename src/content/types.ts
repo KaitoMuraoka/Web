@@ -23,14 +23,12 @@ export type EntryBase = {
   /** 詳細ページの本文。空行で段落を区切る（Markdown は使わない） */
   description: string;
   status: Status;
-  /** トップの「注目の作品」に出すか */
-  featured: boolean;
   /** 並び順（小さいほど先） */
   order: number;
   /** 公開日（YYYY-MM-DD） */
   publishedAt?: string;
   tags: string[];
-  /** public/ 以下のパス（/images/... の形）。一覧の大きいカードや OGP 画像に使う。16:9 推奨 */
+  /** public/ 以下のパス（/images/... の形）。アプリの詳細ページと OGP 画像に使う。16:9 推奨 */
   thumbnail: string;
   /** 詳細ページのアクセント色（#rrggbb） */
   themeColor: string;
@@ -92,11 +90,22 @@ export type WebApp = AppBase & {
   url?: string;
 };
 
+export type MacApp = AppBase & {
+  platform: "macos";
+  /** アプリアイコン（public/ 以下のパス。macOS のアイコンは形と影を含むので、角丸を付けずにそのまま表示する） */
+  icon: string;
+  /** App Store の ID（数字のみ） */
+  appStoreId?: string;
+  appStoreUrl?: string;
+  /** 動作環境。例: "macOS 15.0 以降" */
+  minimumOs?: string;
+};
+
 /**
  * アプリのユニオン型。プラットフォームを追加するときは、ここに型を 1 つ追加し、
  * src/platforms/registry.tsx の appPlatforms に登録する（登録漏れはコンパイルエラーになる）。
  */
-export type App = IosApp | WebApp;
+export type App = IosApp | MacApp | WebApp;
 
 export type AppPlatform = App["platform"];
 
@@ -104,8 +113,8 @@ export type AppOf<P extends AppPlatform> = Extract<App, { platform: P }>;
 
 // ---------- Skills ----------
 
-/** スキルは詳細ページを作らないので、詳細ページ用の項目（description、themeColor）は持たない */
-export type Skill = Omit<EntryBase, "description" | "themeColor"> & {
+/** スキルは詳細ページを作らないので、詳細ページ用の項目（description、themeColor、thumbnail）は持たない */
+export type Skill = Omit<EntryBase, "description" | "themeColor" | "thumbnail"> & {
   /** カードのリンク先（GitHub リポジトリなどの公開先）。必須 */
   url: string;
   /** 対応するエージェントやツール。例: ["Claude", "Claude Code"] */

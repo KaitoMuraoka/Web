@@ -61,6 +61,7 @@ src/
   content/              作品データ（サイトの単一の情報源）
     types.ts            データの型
     apps/ios.ts         iOS アプリ
+    apps/macos.ts       macOS アプリ
     apps/web.ts         Web アプリ
     apps/index.ts       全アプリをまとめる
     skills.ts           AI エージェント用スキル
@@ -69,7 +70,7 @@ src/
     catalog.ts          並び替え・検索などのヘルパー
   platforms/
     registry.tsx        アプリのプラットフォームのレジストリ（appPlatforms）
-    ios/, web/          プラットフォームごとのカードと詳細ページ
+    ios/, macos/, web/  プラットフォームごとのカードと詳細ページ
   site/
     config.ts           SITE_URL などのサイト設定
     paths.ts            URL の組み立て（末尾スラッシュあり）
@@ -94,7 +95,7 @@ netlify.toml            Netlify の設定
 | --- | --- | --- |
 | `/` | トップ | 常に |
 | `/apps/` | アプリ一覧 | 常に |
-| `/apps/ios/`, `/apps/web/` | プラットフォーム別の一覧 | そのプラットフォームのアプリが 1 件以上 |
+| `/apps/ios/`, `/apps/macos/`, `/apps/web/` | プラットフォーム別の一覧 | そのプラットフォームのアプリが 1 件以上 |
 | `/apps/:slug/` | アプリの詳細 | アプリごと |
 | `/apps/:slug/support/` | サポート（FAQ ＋ フォーム） | `support` を設定したアプリ |
 | `/apps/:slug/support/thanks/` | 送信完了 | `support` を設定したアプリ |
@@ -104,15 +105,14 @@ netlify.toml            Netlify の設定
 | `/about/` | 自己紹介 | 常に |
 | `/404/`（`/404.html`） | Not Found | 常に |
 
-**一度公開した URL は変えないでください。** iOS アプリのサポート URL とプライバシーポリシー URL は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
+**一度公開した URL は変えないでください。** iOS アプリのサポート URL とプライバシーポリシー URL は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / macos / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
 
 ## アプリを追加する
 
 1. **データファイルに 1 件追加する**
-   iOS アプリは `src/content/apps/ios.ts`、Web アプリは `src/content/apps/web.ts` に追加します。項目の意味は `src/content/types.ts` のコメントを参照してください。
-   - `slug` は URL になります（小文字英数字とハイフン）。Apps の中で一意にし、`ios`・`web` などプラットフォーム一覧のパスは使えません（ビルドが失敗します）。
-   - 並び順は `featured` → `order`（小さい順）→ `publishedAt`（新しい順）です。
-   - `featured: true` にするとトップの「注目の作品」に出ます。
+   iOS アプリは `src/content/apps/ios.ts`、macOS アプリは `src/content/apps/macos.ts`、Web アプリは `src/content/apps/web.ts` に追加します。項目の意味は `src/content/types.ts` のコメントを参照してください。
+   - `slug` は URL になります（小文字英数字とハイフン）。Apps の中で一意にし、`ios`・`macos`・`web` などプラットフォーム一覧のパスは使えません（ビルドが失敗します）。
+   - 並び順は `order`（小さい順）→ `publishedAt`（新しい順）です。
    - iOS アプリで、コミュニティなど外部のアプリは `distribution: "external"` と `externalUrl` を設定します（詳細ページで公式サイトへ誘導します）。
 2. **アイコン・サムネイル・スクリーンショットを置く**（[画像の差し替え](#画像の差し替え)）
 3. **必要なら `support` と `privacy` を設定する**
@@ -133,27 +133,28 @@ netlify.toml            Netlify の設定
 ## スキルを追加する
 
 1. `src/content/skills.ts` に 1 件追加します。公開先の `url`（GitHub リポジトリなど）は必須です。`targets` には対応するエージェントやツール（例: `["Claude", "Claude Code"]`）を書きます。
-2. サムネイル（`thumbnail`。「注目の作品」に出すときに使う 16:9 の画像）を `public/images/skills/{slug}/` などに置きます。アイコン（`icon`）は任意で、無ければ名前の頭文字を表示します。
+2. アイコン（`icon`）を使う場合は `public/images/skills/{slug}/` などに置きます。アイコンは任意で、無ければ名前の頭文字を表示します。
 3. デプロイします。
 
 スキルには詳細ページを作りません。`/skills/` の一覧のカードから公開先へ直接リンクします。最初の 1 件を追加すると、`/skills/`、ナビゲーションの「Skills」、トップの Skills セクションが自動で表示されます。
 
 ## 画像の差し替え
 
-今の画像はプレースホルダーです。同じパスに同じ形式で上書きすれば、コードの変更は不要です（パスを変える場合はデータファイルも書き換えてください）。
+アプリのアイコンとスクリーンショットは App Store のものを使っています。同じパスに同じ形式で上書きすれば、コードの変更は不要です（パスを変える場合はデータファイルも書き換えてください）。
 
 | 画像 | パス | 推奨サイズ |
 | --- | --- | --- |
 | アプリアイコン（iOS） | `public/images/apps/{slug}/icon.png` | 512×512 の正方形（角丸はサイト側で付けるので、角丸なしの画像） |
-| サムネイル（一覧の大きいカード・詳細ページ・OGP 画像） | `public/images/apps/{slug}/thumbnail.png` | 1200×675（16:9）。OGP に使うので PNG か JPEG |
-| スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | 縦長の端末スクリーンショット（何枚でも可。データの `screenshots` に並べる） |
+| アプリアイコン（macOS） | `public/images/apps/{slug}/icon.png` | 512×512 の PNG。macOS のアイコンは形と影を含むので、透過 PNG をそのまま置く（サイト側では角丸を付けない） |
+| サムネイル（詳細ページ・OGP 画像） | `public/images/apps/{slug}/thumbnail.png` | 1200×675（16:9）。OGP に使うので PNG か JPEG |
+| スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | iOS は縦長の端末スクリーンショット、macOS は横長（16:10）の画面（何枚でも可。データの `screenshots` に並べる） |
 | サイト既定の OGP 画像 | `public/images/og-default.png` | 1200×630 |
-| App Store バッジ | `public/badges/app-store-ja.svg` | Apple 公式バッジ（日本語版）を改変せずに置く。縦横比が変わる場合は `src/platforms/ios/AppStoreBadge.tsx` の width / height を合わせる |
+| App Store バッジ | `public/badges/app-store-ja.svg`、`public/badges/mac-app-store-ja.svg` | Apple 公式バッジ（日本語版・黒）を改変せずに置いている。差し替えて縦横比が変わる場合は `src/components/AppStoreBadge.tsx` の width / height を合わせる |
 | ロゴ・アバター | `public/images/tonfly.png` | 既存のとんぼの画像 |
 
 ## アプリのプラットフォームを追加する
 
-例として macOS を追加する場合:
+macOS は `src/platforms/macos/` に実装済みです。同じ手順で別のプラットフォームを追加できます。例として macOS を追加したときの手順:
 
 1. **ユニオン型に追加する**（`src/content/types.ts`）
    ```ts
@@ -191,8 +192,7 @@ Apps / Skills と並ぶカテゴリ（例: OSS ライブラリ）を追加する
 3. **ページを作る**: `src/routes/libraries.tsx`（一覧）などを作り、`src/routes.ts` にルートを追加します。
 4. **URL を足す**: `src/site/paths.ts` に URL の組み立て関数を、`src/site/pages.ts` の `getSitePages()` にページを追加します（0 件なら追加しない）。これでプリレンダリングと sitemap に載ります。
 5. **カテゴリのレジストリに登録する**: `src/site/categories.tsx` の `categories` に 1 件追加し、トップに出すセクションのコンポーネント（`src/components/home/`）を作ります。ナビゲーションとトップは、作品が 1 件以上あるカテゴリだけを表示します。
-6. **注目の作品に出す場合**: `src/content/catalog.ts` の `featuredEntries()` と `src/components/FeaturedCard.tsx` に追加します。
-7. **検証を足す**: `src/site/validate.ts` に slug の重複チェックなどを、`scripts/verify.ts` に出力のチェックを追加します。
+6. **検証を足す**: `src/site/validate.ts` に slug の重複チェックなどを、`scripts/verify.ts` に出力のチェックを追加します。
 
 ## iOS アプリからサポートページを開く
 
@@ -202,7 +202,7 @@ Apps / Skills と並ぶカテゴリ（例: OSS ライブラリ）を追加する
 import UIKit
 
 enum SupportPage {
-    /// 例: https://tontonbo.netlify.app/apps/passwordbox/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
+    /// 例: https://tontonbo.netlify.app/apps/{slug}/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
     @MainActor
     static func url(slug: String) -> URL? {
         var components = URLComponents(string: "https://tontonbo.netlify.app/apps/\(slug)/support/")
@@ -231,7 +231,7 @@ enum SupportPage {
 }
 
 // SwiftUI での使い方
-// if let url = SupportPage.url(slug: "passwordbox") {
+// if let url = SupportPage.url(slug: "{slug}") {
 //     Link("お問い合わせ", destination: url)
 // }
 ```

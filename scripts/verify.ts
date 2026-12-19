@@ -73,12 +73,11 @@ for (const e of contentErrors) failures.push(`作品データ: ${e}`);
 if (contentErrors.length === 0) passed++;
 
 for (const app of apps) {
-  for (const image of [app.thumbnail, ...app.screenshots, ...(app.platform === "ios" ? [app.icon] : [])]) {
+  for (const image of [app.thumbnail, ...app.screenshots, ...(app.platform === "ios" || app.platform === "macos" ? [app.icon] : [])]) {
     check(existsSync(join(PUBLIC_DIR, image)), `apps/${app.slug}: 画像 public${image} がありません`);
   }
 }
 for (const skill of skills) {
-  check(existsSync(join(PUBLIC_DIR, skill.thumbnail)), `skills/${skill.slug}: 画像 public${skill.thumbnail} がありません`);
   if (skill.icon) check(existsSync(join(PUBLIC_DIR, skill.icon)), `skills/${skill.slug}: 画像 public${skill.icon} がありません`);
 }
 
@@ -125,6 +124,12 @@ for (const app of apps) {
     if (app.distribution === "external" && app.externalUrl) {
       check(html.includes(`href="${app.externalUrl}"`) && html.includes("公式サイトへ"), `${paths.app(app.slug)}: 公式サイトへの誘導がありません`);
     }
+  }
+  if (app.platform === "macos" && app.appStoreUrl) {
+    check(
+      html.includes(`href="${app.appStoreUrl}"`) && html.includes("/badges/mac-app-store-ja.svg"),
+      `${paths.app(app.slug)}: Mac App Store へのリンクがありません`,
+    );
   }
   if (app.platform === "web" && app.url) {
     check(html.includes(`href="${app.url}"`) && html.includes("サイトを開く"), `${paths.app(app.slug)}: 「サイトを開く」がありません`);

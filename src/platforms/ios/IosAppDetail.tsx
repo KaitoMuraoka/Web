@@ -1,9 +1,9 @@
 import { AppDetailLayout } from "../../components/AppDetailLayout";
+import { AppStoreBadge } from "../../components/AppStoreBadge";
 import { ChipList } from "../../components/ChipList";
 import { ExternalLink } from "../../components/ExternalLink";
 import type { IosApp } from "../../content/types";
 import type { PlatformInfo } from "../types";
-import { AppStoreBadge } from "./AppStoreBadge";
 
 /** iOS アプリの詳細。App Store バッジと対応デバイスを出す。external のアプリは公式サイトを主な導線にする */
 export function IosAppDetail({ app, platform }: { app: IosApp; platform: PlatformInfo }) {
