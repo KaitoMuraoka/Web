@@ -141,7 +141,7 @@ netlify.toml            Netlify の設定
 
 ## 画像の差し替え
 
-PasswordBox とスキルのサムネイルの画像はプレースホルダーです（ほかのアプリのアイコンとスクリーンショットは App Store のものを使っています）。同じパスに同じ形式で上書きすれば、コードの変更は不要です（パスを変える場合はデータファイルも書き換えてください）。
+スキルのサムネイルの画像はプレースホルダーです（アプリのアイコンとスクリーンショットは App Store のものを使っています）。同じパスに同じ形式で上書きすれば、コードの変更は不要です（パスを変える場合はデータファイルも書き換えてください）。
 
 | 画像 | パス | 推奨サイズ |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ Apps / Skills と並ぶカテゴリ（例: OSS ライブラリ）を追加する
 import UIKit
 
 enum SupportPage {
-    /// 例: https://tontonbo.netlify.app/apps/passwordbox/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
+    /// 例: https://tontonbo.netlify.app/apps/{slug}/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
     @MainActor
     static func url(slug: String) -> URL? {
         var components = URLComponents(string: "https://tontonbo.netlify.app/apps/\(slug)/support/")
@@ -233,7 +233,7 @@ enum SupportPage {
 }
 
 // SwiftUI での使い方
-// if let url = SupportPage.url(slug: "passwordbox") {
+// if let url = SupportPage.url(slug: "{slug}") {
 //     Link("お問い合わせ", destination: url)
 // }
 ```
