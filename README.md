@@ -150,7 +150,7 @@ netlify.toml            Netlify の設定
 | サムネイル（一覧の大きいカード・詳細ページ・OGP 画像） | `public/images/apps/{slug}/thumbnail.png` | 1200×675（16:9）。OGP に使うので PNG か JPEG |
 | スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | iOS は縦長の端末スクリーンショット、macOS は横長（16:10）の画面（何枚でも可。データの `screenshots` に並べる） |
 | サイト既定の OGP 画像 | `public/images/og-default.png` | 1200×630 |
-| App Store バッジ | `public/badges/app-store-ja.svg` | Apple 公式バッジ（日本語版）を改変せずに置く。縦横比が変わる場合は `src/platforms/ios/AppStoreBadge.tsx` の width / height を合わせる |
+| App Store バッジ | `public/badges/app-store-ja.svg`、`public/badges/mac-app-store-ja.svg` | Apple 公式バッジ（日本語版・黒）を改変せずに置いている。差し替えて縦横比が変わる場合は `src/components/AppStoreBadge.tsx` の width / height を合わせる |
 | ロゴ・アバター | `public/images/tonfly.png` | 既存のとんぼの画像 |
 
 ## アプリのプラットフォームを追加する

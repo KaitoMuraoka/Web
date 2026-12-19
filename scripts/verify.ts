@@ -128,7 +128,7 @@ for (const app of apps) {
   }
   if (app.platform === "macos" && app.appStoreUrl) {
     check(
-      html.includes(`href="${app.appStoreUrl}"`) && html.includes("Mac App Store で見る"),
+      html.includes(`href="${app.appStoreUrl}"`) && html.includes("/badges/mac-app-store-ja.svg"),
       `${paths.app(app.slug)}: Mac App Store へのリンクがありません`,
     );
   }
