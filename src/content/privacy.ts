@@ -1,3 +1,4 @@
+import { hasAppSupport } from "./catalog";
 import { contactX } from "./profile";
 
 /**
@@ -5,7 +6,11 @@ import { contactX } from "./profile";
  *
  * ⚠️ これは下書きです。法的な文面として公開する前に、オーナーによる確認が必要です。
  * TODO(owner): 内容を確認し、問題がなければ lastUpdated を確認した日付に更新する。
+ *
+ * サポートページ（お問い合わせフォーム）を持つアプリが無いあいだは、フォームに関する記述を出さない。
  */
+
+const withForms = hasAppSupport();
 
 export type PolicyBlock =
   | { type: "p"; text: string }
@@ -30,27 +35,31 @@ export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections
         },
       ],
     },
-    {
-      heading: "サポートフォームで受け取る情報",
-      blocks: [
-        { type: "p", text: "各アプリのサポートページにあるお問い合わせフォームでは、次の情報を受け取ります。" },
-        {
-          type: "ul",
-          items: [
-            "メールアドレス",
-            "お問い合わせの種類（不具合／要望／その他）",
-            "お問い合わせの内容",
-            "アプリのバージョン、OS のバージョン、端末の機種（アプリからサポートページを開いた場合に、自動で入力されることがあります）",
-          ],
-        },
-      ],
-    },
+    ...(withForms
+      ? ([
+          {
+            heading: "サポートフォームで受け取る情報",
+            blocks: [
+              { type: "p", text: "各アプリのサポートページにあるお問い合わせフォームでは、次の情報を受け取ります。" },
+              {
+                type: "ul",
+                items: [
+                  "メールアドレス",
+                  "お問い合わせの種類（不具合／要望／その他）",
+                  "お問い合わせの内容",
+                  "アプリのバージョン、OS のバージョン、端末の機種（アプリからサポートページを開いた場合に、自動で入力されることがあります）",
+                ],
+              },
+            ],
+          },
+        ] satisfies PolicySection[])
+      : []),
     {
       heading: "情報の使い道",
       blocks: [
         {
           type: "p",
-          text: "受け取った情報は、お問い合わせへの回答と、アプリの不具合の調査・改善のためだけに使います。広告や営業の目的には使いません。",
+          text: `${withForms ? "受け取った情報" : "お問い合わせで受け取った情報"}は、お問い合わせへの回答と、アプリの不具合の調査・改善のためだけに使います。広告や営業の目的には使いません。`,
         },
         {
           type: "p",
@@ -63,7 +72,7 @@ export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections
       blocks: [
         {
           type: "p",
-          text: "本サイトは Netlify, Inc. が提供するホスティングサービス「Netlify」で配信しています。サポートフォームの送信内容は、Netlify の機能（Netlify Forms）を通じて受信・保存されます。また、Netlify はサイトの配信にあたってアクセスログ（IP アドレスなど）を処理することがあります。Netlify における情報の取り扱いは、Netlify のプライバシーポリシー（https://www.netlify.com/privacy/）をご覧ください。",
+          text: `本サイトは Netlify, Inc. が提供するホスティングサービス「Netlify」で配信しています。${withForms ? "サポートフォームの送信内容は、Netlify の機能（Netlify Forms）を通じて受信・保存されます。また、" : ""}Netlify はサイトの配信にあたってアクセスログ（IP アドレスなど）を処理することがあります。Netlify における情報の取り扱いは、Netlify のプライバシーポリシー（https://www.netlify.com/privacy/）をご覧ください。`,
         },
         {
           type: "p",
@@ -86,7 +95,9 @@ export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections
         {
           type: "ul",
           items: [
-            "アプリについて：各アプリのサポートページのお問い合わせフォーム",
+            withForms
+              ? "アプリについて：各アプリのサポートページのお問い合わせフォーム"
+              : `アプリについて：各アプリのページに載せている公式サイト、または ${contactX.label} ${contactX.url}`,
             `そのほかのご連絡：${contactX.label} ${contactX.url}`,
           ],
         },

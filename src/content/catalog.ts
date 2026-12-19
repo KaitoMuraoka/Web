@@ -24,6 +24,11 @@ export function appsOfPlatform(platform: AppPlatform): App[] {
   return apps.filter((app) => app.platform === platform);
 }
 
+/** サポートページ（お問い合わせフォーム）を持つアプリがあるか。連絡先の案内とプライバシーポリシーの文面を切り替える */
+export function hasAppSupport(): boolean {
+  return apps.some((app) => app.support);
+}
+
 export function hasSkills(): boolean {
   return skills.length > 0;
 }

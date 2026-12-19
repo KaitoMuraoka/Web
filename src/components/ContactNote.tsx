@@ -1,3 +1,4 @@
+import { hasAppSupport } from "../content/catalog";
 import { contactX } from "../content/profile";
 import { ExternalLink } from "./ExternalLink";
 
@@ -15,7 +16,11 @@ export function ContactNote({ compact = false }: { compact?: boolean }) {
         </ExternalLink>{" "}
         からどうぞ。
       </p>
-      <p className="contact-note__sub">アプリについてのお問い合わせ（不具合・要望など）は、各アプリのサポートページからお送りください。</p>
+      <p className="contact-note__sub">
+        {hasAppSupport()
+          ? "アプリについてのお問い合わせ（不具合・要望など）は、各アプリのサポートページからお送りください。"
+          : "アプリについてのお問い合わせ（不具合・要望など）は、各アプリのページに載せている公式サイトか、X からお送りください。"}
+      </p>
     </div>
   );
 }
