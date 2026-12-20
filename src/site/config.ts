@@ -7,7 +7,13 @@ export const SITE_URL = "https://tontonbo.netlify.app";
 
 export const SITE_NAME = "とんとんぼ";
 
-export const SITE_TAGLINE = "アプリと AI エージェントのスキルを作っています";
+/**
+ * キャッチコピーの文節。トップでは文節の途中で改行しないよう、ここで区切った位置でだけ折り返す
+ * （「す」の 1 文字だけが次の行に落ちるのを防ぐ）。つなげると SITE_TAGLINE になる。
+ */
+export const SITE_TAGLINE_PHRASES = ["アプリと ", "AI エージェントのスキルを", "作っています"] as const;
+
+export const SITE_TAGLINE = SITE_TAGLINE_PHRASES.join("");
 
 export const SITE_DESCRIPTION =
   "個人開発者「とんとんぼ（Kaito Muraoka）」のポートフォリオ。iOS アプリ・Web アプリと、AI エージェント用のスキルを紹介しています。";
