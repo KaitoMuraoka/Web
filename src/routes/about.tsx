@@ -2,6 +2,7 @@ import { ContactNote } from "../components/ContactNote";
 import { ExternalLink } from "../components/ExternalLink";
 import { ProfileIntro } from "../components/ProfileIntro";
 import { SectionTitle } from "../components/SectionTitle";
+import { WorkTimeline } from "../components/WorkTimeline";
 import { profile, talks, techStack, workHistory } from "../content/profile";
 import { pageMeta } from "../site/meta";
 import { paths } from "../site/paths";
@@ -87,26 +88,7 @@ export default function AboutRoute() {
           <SectionTitle id="work-history" sub="職歴">
             Work History
           </SectionTitle>
-          <ol className="check-list">
-            {workHistory.map((item) => (
-              <li key={item.period} className="check-card">
-                <div className="check-card__body">
-                  <h3 className="check-card__title">
-                    <span className="check-card__period">{item.period}</span>
-                    {item.title}
-                  </h3>
-                  <p>{item.description}</p>
-                  {item.highlights && (
-                    <ul className="bullets">
-                      {item.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <WorkTimeline items={workHistory} />
         </div>
       </section>
 
