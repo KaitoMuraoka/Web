@@ -429,6 +429,12 @@ ol {
   color: var(--white-color);
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(42, 59, 71, 0.35);
+  text-wrap: balance;
+}
+
+/* 文節の途中では折り返さない（文節の区切りでだけ改行する） */
+.hello__phrase {
+  white-space: nowrap;
 }
 
 .hello__scroll {

@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import { SITE_NAME, SITE_TAGLINE } from "../../site/config";
+import { Fragment, type CSSProperties } from "react";
+import { SITE_NAME, SITE_TAGLINE_PHRASES } from "../../site/config";
 
 /** 旧サイトの湯気の並び（--i が湯気ごとのアニメーションのずれ） */
 const VAPOUR = [1, 3, 16, 5, 13, 20, 6, 7, 10, 8, 17, 11, 12, 14, 2, 9, 15, 4, 19];
@@ -21,7 +21,14 @@ export function HelloHero() {
             LLO.
             <span className="visually-hidden">（{SITE_NAME}）</span>
           </h1>
-          <p className="hello__lead">{SITE_TAGLINE}</p>
+          <p className="hello__lead">
+            {SITE_TAGLINE_PHRASES.map((phrase, i) => (
+              <Fragment key={phrase}>
+                {i > 0 && <wbr />}
+                <span className="hello__phrase">{phrase}</span>
+              </Fragment>
+            ))}
+          </p>
         </div>
         <div className="hello__scroll">
           <a href="#home-content" className="hello__scroll-link">
