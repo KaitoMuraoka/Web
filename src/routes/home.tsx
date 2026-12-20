@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { ContactNote } from "../components/ContactNote";
 import { HelloHero } from "../components/home/HelloHero";
 import { Icon } from "../components/Icon";
 import { ProfileIntro } from "../components/ProfileIntro";
@@ -36,14 +35,13 @@ export default function Home() {
         <section className="section" aria-labelledby="home-about">
           <div className="container">
             <SectionTitle id="home-about">About</SectionTitle>
-            <ProfileIntro headingLevel={3}>
+            <ProfileIntro headingLevel={3} lazyAvatar>
               <p className="profile__more">
                 <Link to={paths.about()} className="button">
                   プロフィールを詳しく見る
                   <Icon name="arrowRight" />
                 </Link>
               </p>
-              <ContactNote />
             </ProfileIntro>
           </div>
         </section>

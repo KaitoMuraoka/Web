@@ -38,7 +38,7 @@ export const profile = {
   profession: "Mobile Developer",
   avatar: "/images/tonfly.png",
   bio: [
-    "23年4月からモバイルアプリエンジニアとして iOSとAndroidのアプリケーションの開発をさせていただいています。主に iOS アプリケーションの開発に強みを持って開発しています。",
+    "2023年4月からモバイルアプリエンジニアとして、iOS と Android のアプリを開発しています。得意なのは iOS アプリの開発です。",
     "モバイルアプリの力で社会課題を解決し、より楽しくより便利になるような世の中を作りたいと思い、日々活動しています。",
   ],
 } as const;
@@ -46,18 +46,18 @@ export const profile = {
 /** 連絡先の X。サイト内の「ご連絡は X からどうぞ」はすべてここを参照する */
 export const contactX = {
   label: "X（@Ktombow1110）",
-  url: "https://twitter.com/Ktombow1110",
+  url: "https://x.com/Ktombow1110",
 } as const;
 
 export const socialLinks: SocialLink[] = [
   { key: "x", label: "X", url: contactX.url, note: "主にここに生息しています" },
   { key: "github", label: "GitHub", url: "https://github.com/KaitoMuraoka", note: "第2の住処" },
-  { key: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/ktombow1110/", note: "お仕事の連絡はこちらから" },
+  { key: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/ktombow1110/", note: "LinkedIn のプロフィール" },
   {
     key: "appStore",
     label: "App Store",
     url: "https://apps.apple.com/jp/developer/kaito-muraoka/id1596462135",
-    note: "AppStore へのリンク",
+    note: "App Store へのリンク",
   },
   { key: "qiita", label: "Qiita", url: "https://qiita.com/KaitoMuraoka", note: "Tech ブログ「Qiita」へのリンク" },
 ];

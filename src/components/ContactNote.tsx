@@ -4,7 +4,7 @@ import { ExternalLink } from "./ExternalLink";
 
 /**
  * 連絡手段の案内。一般的なお問い合わせページは作らず、X で受け付ける。
- * トップのプロフィール欄・/about/ の末尾・フッターに置く。
+ * /about/ の末尾とフッターに置く。
  */
 export function ContactNote({ compact = false }: { compact?: boolean }) {
   return (

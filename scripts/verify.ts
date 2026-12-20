@@ -94,11 +94,18 @@ for (const page of getSitePages()) {
   check(html.includes('<html lang="ja"'), `${page.path}: <html lang="ja"> がありません`);
   check(/<title>[^<]+<\/title>/.test(html), `${page.path}: <title> がありません`);
   check(html.includes('name="description"'), `${page.path}: meta description がありません`);
-  check(
-    html.includes(`<link rel="canonical" href="${absoluteUrl(page.path)}"/>`),
-    `${page.path}: canonical が ${absoluteUrl(page.path)} になっていません`,
-  );
-  for (const prop of ["og:title", "og:description", "og:image", "og:url"]) {
+  if (page.path === paths.notFound()) {
+    // 404 ページは存在しないすべての URL で返すので、canonical と og:url を出さない
+    check(!html.includes(`rel="canonical"`), `${page.path}: 404 ページに canonical があります`);
+    check(!html.includes(`property="og:url"`), `${page.path}: 404 ページに og:url があります`);
+    check(html.includes(`name="robots" content="noindex"`), `${page.path}: 404 ページに noindex がありません`);
+  } else {
+    check(
+      html.includes(`<link rel="canonical" href="${absoluteUrl(page.path)}"/>`),
+      `${page.path}: canonical が ${absoluteUrl(page.path)} になっていません`,
+    );
+  }
+  for (const prop of ["og:title", "og:description", "og:image", ...(page.path === paths.notFound() ? [] : ["og:url"])]) {
     check(html.includes(`property="${prop}"`), `${page.path}: ${prop} がありません`);
   }
   check(mainText(html).length >= 40, `${page.path}: <main> に本文がありません（JavaScript なしで読めない可能性があります）`);
@@ -224,7 +231,7 @@ check(!existsSync(join(OUT_DIR, "contact")), `/contact/ が出力されていま
 for (const page of [paths.home(), paths.about()]) {
   check(readPage(page)?.includes(`href="${contactX.url}"`), `${page}: X への案内がありません`);
 }
-check(/<footer[\s\S]*?href="https:\/\/twitter\.com\/Ktombow1110"[\s\S]*?<\/footer>/.test(homeHtml), `フッターに X への案内がありません`);
+check(/<footer[\s\S]*?href="https:\/\/x\.com\/Ktombow1110"[\s\S]*?<\/footer>/.test(homeHtml), `フッターに X への案内がありません`);
 
 // ---------- 7. Netlify 用のファイル ----------
 check(existsSync(join(OUT_DIR, "404.html")), `404.html がありません`);

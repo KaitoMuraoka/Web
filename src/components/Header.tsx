@@ -7,7 +7,7 @@ export function Header() {
     <header className="site-header">
       <div className="site-header__inner container">
         <Link to="/" className="site-logo">
-          <img src="/images/tonfly.png" alt="" width={36} height={36} />
+          <img src="/images/tonfly-72.png" alt="" width={36} height={36} />
           <span>{SITE_NAME}</span>
         </Link>
         <nav aria-label="メイン">

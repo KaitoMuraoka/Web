@@ -1,3 +1,5 @@
+import { paths } from "../../site/paths";
+import { contactX } from "../profile";
 import type { IosApp } from "../types";
 
 /**
@@ -62,6 +64,11 @@ export const iosApps: IosApp[] = [
     appStoreUrl: "https://apps.apple.com/jp/app/tekuru/id6839616863",
     devices: ["iPhone", "Mac"],
     links: [],
+    // 公式サイトがまだ無いので、問い合わせ先として X と共通のプライバシーポリシーを載せる
+    supportLinks: [
+      { label: `お問い合わせ：${contactX.label}`, url: contactX.url },
+      { label: "プライバシーポリシー", url: paths.privacy() },
+    ],
     // TODO(owner): App Store のサポート URL がサイトのトップ（/）になっている。サポートページを作る場合は support と privacy を設定し、
     //   App Store Connect のサポート URL を /apps/tekuru/support/ に変える
   },
@@ -70,7 +77,7 @@ export const iosApps: IosApp[] = [
     platform: "ios",
     distribution: "external",
     name: "Osushi Mobile",
-    tagline: "iOS Osushi に投稿された記事を読めるアプリ",
+    tagline: "iOS 関連のニュースを定期的に配信するサイト「iOS Osushi」の記事を読めるアプリ",
     description:
       "iOS Osushi のモバイルアプリ版です。iOS Osushi に投稿された記事の閲覧が可能です。お気に入り登録するとオフラインでも閲覧ができます。\n\nこのアプリは OSS です。ソースコードは GitHub のリポジトリで公開しており、閲覧や貢献ができます。",
     status: "active",

@@ -57,6 +57,12 @@ export type AppPrivacy = {
   lastUpdated: string;
 };
 
+/** 詳細ページの「サポート」欄に出すリンク。url が / で始まればサイト内、それ以外は外部サイトへのリンクになる */
+export type SupportLink = {
+  label: string;
+  url: string;
+};
+
 export type AppBase = EntryBase & {
   /** 例: ["Swift", "SwiftUI"] */
   techStack: string[];
@@ -66,6 +72,8 @@ export type AppBase = EntryBase & {
   support?: AppSupport;
   /** 設定すると /apps/:slug/privacy/ を生成する */
   privacy?: AppPrivacy;
+  /** 公式サイトもサポートページも無いアプリの問い合わせ先など。詳細ページの「サポート」欄に並べる */
+  supportLinks?: SupportLink[];
 };
 
 export type IosDevice = "iPhone" | "iPad" | "Mac" | "Apple Watch" | "Apple Vision Pro";
