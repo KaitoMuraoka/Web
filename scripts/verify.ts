@@ -7,7 +7,7 @@
  * - サポートが有効なアプリのページに Netlify Forms のフォーム（support-{slug}）があること
  * - アプリ別のプライバシーポリシー・利用規約・使い方が出力され、本文がすべて HTML に含まれていること（JavaScript なしで読める）
  * - アプリの詳細ページの「サポート」欄から、生成したページへのリンクがあること
- * - 移行した文書に、移行元のサイトへのリンクが残っていないこと
+ * - 移行した文書とアプリの詳細ページに、移行元のサイト（閉鎖予定）へのリンクが残っていないこと
  * - 共通のプライバシーポリシーの本文と、各アプリのプライバシーポリシーへのリンクが HTML に含まれていること
  * - 0 件のプラットフォーム・カテゴリのページが出力されていないこと
  * - sitemap.xml / robots.txt / 404.html があること
@@ -222,6 +222,11 @@ for (const app of apps) {
     }
   }
   if (app.support || app.privacy || app.terms || app.guide) {
+    // 旧サイト（移行元）は閉鎖予定なので、詳細ページの本文からリンクしない（フッターの SNS リンクは対象外）
+    const detailMain = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? "";
+    for (const host of sourceHosts) {
+      check(!detailMain.includes(`//${host}`), `${paths.app(app.slug)}: 移行元のサイト（${host}）へのリンクが残っています`);
+    }
     // 共通の /privacy/ と X は「サポート」欄に出さない（各アプリのページに置き換えた）
     check(!supportSection.includes(`href="${paths.privacy()}"`), `${paths.app(app.slug)}: 「サポート」欄に共通のプライバシーポリシーが残っています`);
   }

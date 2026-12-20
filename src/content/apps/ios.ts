@@ -34,9 +34,8 @@ export const iosApps: IosApp[] = [
     appStoreId: "6752958728",
     appStoreUrl: "https://apps.apple.com/jp/app/hashdpotato/id6752958728",
     devices: ["iPhone", "iPad", "Mac"],
-    // TODO(owner): 旧公式サイト（hashdpotato.netlify.app）を閉じたら、このリンクを消す。
-    //   閉じる前に、旧サイトの各ページからこのサイトの新しい URL へ 301 リダイレクトを設定する（PR の「オーナーが行う作業」を参照）
-    links: [{ label: "公式サイト", url: "https://hashdpotato.netlify.app", kind: "official" }],
+    // 旧公式サイト（hashdpotato.netlify.app）は閉鎖予定で、内容はすべてこのサイトに移したので、リンクは載せない
+    links: [],
     // サポート・プライバシーポリシー・利用規約・使い方は旧公式サイトから移した（src/content/docs/hashdpotato.ts）
     support: hashdpotatoSupport,
     privacy: hashdpotatoPrivacy,
