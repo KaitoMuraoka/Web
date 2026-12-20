@@ -13,12 +13,6 @@ export type SocialLink = {
   note: string;
 };
 
-/** 技術スタック。items はその技術の内訳（例: iOS → Swift, UIKit, SwiftUI） */
-export type TechStackGroup = {
-  name: string;
-  items?: string[];
-};
-
 export type Talk = {
   title: string;
   description: string;
@@ -62,12 +56,17 @@ export const socialLinks: SocialLink[] = [
   { key: "qiita", label: "Qiita", url: "https://qiita.com/KaitoMuraoka", note: "Tech ブログ「Qiita」へのリンク" },
 ];
 
-export const techStack: TechStackGroup[] = [
-  { name: "iOS", items: ["Swift", "UIKit", "SwiftUI"] },
-  { name: "Android", items: ["Java", "Kotlin"] },
-  { name: "Flutter" },
-  { name: "GitHub Actions" },
-  { name: "Firebase" },
+/** About の Development に並べる、普段使っている・好きな技術や道具 */
+export const techStack: string[] = [
+  "iOS",
+  "Android",
+  "Ruby",
+  "Rails",
+  "GitHub",
+  "Claude Code",
+  "Vim",
+  "Emacs",
+  "ターミナル",
 ];
 
 export const talks: Talk[] = [

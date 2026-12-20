@@ -35,19 +35,10 @@ export default function AboutRoute() {
           <div className="tech">
             <div>
               <h3 className="tech__subtitle">Development</h3>
-              <ul className="tech-stack">
-                {techStack.map((group) => (
-                  <li key={group.name} className="tech-stack__row">
-                    <span className="tech-stack__name">{group.name}</span>
-                    {group.items && (
-                      <ul className="chips" aria-label={`${group.name} の内訳`}>
-                        {group.items.map((item) => (
-                          <li key={item} className="chip">
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+              <ul className="chips" aria-label="Development">
+                {techStack.map((item) => (
+                  <li key={item} className="chip">
+                    {item}
                   </li>
                 ))}
               </ul>
