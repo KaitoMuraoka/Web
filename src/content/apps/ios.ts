@@ -1,5 +1,5 @@
-import { paths } from "../../site/paths";
-import { contactX } from "../profile";
+import { hashdpotatoGuide, hashdpotatoPrivacy, hashdpotatoSupport, hashdpotatoTerms } from "../docs/hashdpotato";
+import { tekuruPrivacy, tekuruSupport, tekuruTerms } from "../docs/tekuru";
 import type { IosApp } from "../types";
 
 /**
@@ -34,8 +34,13 @@ export const iosApps: IosApp[] = [
     appStoreId: "6752958728",
     appStoreUrl: "https://apps.apple.com/jp/app/hashdpotato/id6752958728",
     devices: ["iPhone", "iPad", "Mac"],
-    links: [{ label: "公式サイト", url: "https://hashdpotato.netlify.app", kind: "official" }],
-    // サポートとプライバシーポリシーは公式サイト（hashdpotato.netlify.app）にあるので、support と privacy は設定しない
+    // 旧公式サイト（hashdpotato.netlify.app）は閉鎖予定で、内容はすべてこのサイトに移したので、リンクは載せない
+    links: [],
+    // サポート・プライバシーポリシー・利用規約・使い方は旧公式サイトから移した（src/content/docs/hashdpotato.ts）
+    support: hashdpotatoSupport,
+    privacy: hashdpotatoPrivacy,
+    terms: hashdpotatoTerms,
+    guide: hashdpotatoGuide,
   },
   {
     slug: "tekuru",
@@ -64,13 +69,10 @@ export const iosApps: IosApp[] = [
     appStoreUrl: "https://apps.apple.com/jp/app/tekuru/id6839616863",
     devices: ["iPhone", "Mac"],
     links: [],
-    // 公式サイトがまだ無いので、問い合わせ先として X と共通のプライバシーポリシーを載せる
-    supportLinks: [
-      { label: `お問い合わせ：${contactX.label}`, url: contactX.url },
-      { label: "プライバシーポリシー", url: paths.privacy() },
-    ],
-    // TODO(owner): App Store のサポート URL がサイトのトップ（/）になっている。サポートページを作る場合は support と privacy を設定し、
-    //   App Store Connect のサポート URL を /apps/tekuru/support/ に変える
+    // プライバシーポリシーは Qiita の記事から移した。サポートページと利用規約（Apple 標準 EULA）は新設（src/content/docs/tekuru.ts）
+    support: tekuruSupport,
+    privacy: tekuruPrivacy,
+    terms: tekuruTerms,
   },
   {
     slug: "osushi-mobile",

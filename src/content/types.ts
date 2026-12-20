@@ -39,28 +39,58 @@ export type EntryBase = {
 
 export type FaqItem = { q: string; a: string };
 
-export type ThirdPartyService = {
-  name: string;
-  purpose: string;
-  policyUrl: string;
-};
+/** 文書の 1 節。body は Markdown（段落・箇条書き・番号付きリスト・太字・リンク・### 小見出しに対応。src/components/Markdown.tsx） */
+export type DocSection = { heading: string; body: string };
 
 export type AppSupport = {
   faq: FaqItem[];
 };
 
+/**
+ * アプリ別のプライバシーポリシー。設定すると /apps/:slug/privacy/ を生成する。
+ * 移行元がある場合は、文面を要約・言い換えせずにそのまま移す。
+ */
 export type AppPrivacy = {
-  dataCollected: string[];
-  thirdPartyServices: ThirdPartyService[];
-  notes?: string;
-  /** YYYY-MM-DD */
+  /** 最初の見出しの前に置く前文（Markdown） */
+  intro?: string;
+  sections: DocSection[];
+  /** 最後の節の後に小さく出す注記（Markdown） */
+  footnote?: string;
+  /** 制定日（YYYY-MM-DD）。分からなければ省略する */
+  establishedAt?: string;
+  /** 最終更新日（YYYY-MM-DD） */
   lastUpdated: string;
+  /** 移行元の URL（PR とコメントでの確認用。画面には出さない） */
+  source?: string;
 };
 
-/** 詳細ページの「サポート」欄に出すリンク。url が / で始まればサイト内、それ以外は外部サイトへのリンクになる */
-export type SupportLink = {
-  label: string;
-  url: string;
+/**
+ * アプリ別の利用規約。設定すると /apps/:slug/terms/ を生成する。
+ * - apple-standard: Apple の標準使用許諾契約（EULA）が適用される旨と、Apple の EULA へのリンクだけを載せる（Apple の文面は転載しない）
+ * - custom: アプリ独自の利用規約
+ */
+export type AppTerms =
+  | { kind: "apple-standard" }
+  | {
+      kind: "custom";
+      /** 最初の見出しの前に置く前文（Markdown） */
+      intro?: string;
+      sections: DocSection[];
+      /** 最後の節の後に小さく出す注記（Markdown） */
+      footnote?: string;
+      /** 制定日（YYYY-MM-DD）。分からなければ省略する */
+      establishedAt?: string;
+      /** 最終更新日（YYYY-MM-DD） */
+      lastUpdated: string;
+      /** 移行元の URL（画面には出さない） */
+      source?: string;
+    };
+
+/** 使い方。設定すると /apps/:slug/guide/ を生成する */
+export type AppGuide = {
+  sections: DocSection[];
+  /** 移行元の URL（画面には出さない） */
+  source?: string;
 };
 
 export type AppBase = EntryBase & {
@@ -68,12 +98,14 @@ export type AppBase = EntryBase & {
   techStack: string[];
   /** public/ 以下のパス */
   screenshots: string[];
-  /** 設定すると /apps/:slug/support/ とお問い合わせフォームを生成する */
+  /** 設定すると /apps/:slug/support/ とお問い合わせフォーム（Netlify Forms、フォーム名 support-{slug}）を生成する */
   support?: AppSupport;
   /** 設定すると /apps/:slug/privacy/ を生成する */
   privacy?: AppPrivacy;
-  /** 公式サイトもサポートページも無いアプリの問い合わせ先など。詳細ページの「サポート」欄に並べる */
-  supportLinks?: SupportLink[];
+  /** 設定すると /apps/:slug/terms/ を生成する */
+  terms?: AppTerms;
+  /** 設定すると /apps/:slug/guide/ を生成する */
+  guide?: AppGuide;
 };
 
 export type IosDevice = "iPhone" | "iPad" | "Mac" | "Apple Watch" | "Apple Vision Pro";

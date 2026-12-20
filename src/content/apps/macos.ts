@@ -1,3 +1,4 @@
+import { meetcuckooPrivacy, meetcuckooSupport, meetcuckooTerms } from "../docs/meetcuckoo";
 import type { MacApp } from "../types";
 
 /**
@@ -29,7 +30,11 @@ export const macApps: MacApp[] = [
     appStoreId: "6757332037",
     appStoreUrl: "https://apps.apple.com/jp/app/meetcuckoo/id6757332037",
     minimumOs: "macOS 15.0 以降",
-    links: [{ label: "公式サイト", url: "https://ktombow-product.netlify.app/meetcuckoo", kind: "official" }],
-    // サポートとプライバシーポリシーは公式サイト（ktombow-product.netlify.app）にあるので、support と privacy は設定しない
+    // 旧公式サイト（ktombow-product.netlify.app）は閉鎖予定で、内容はすべてこのサイトに移したので、リンクは載せない
+    links: [],
+    // プライバシーポリシーは旧公式サイトから移した。サポートページと利用規約（Apple 標準 EULA）は新設（src/content/docs/meetcuckoo.ts）
+    support: meetcuckooSupport,
+    privacy: meetcuckooPrivacy,
+    terms: meetcuckooTerms,
   },
 ];

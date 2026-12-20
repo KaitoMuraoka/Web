@@ -27,9 +27,9 @@ export function getSitePages(): SitePage[] {
       pages.push({ path: paths.appSupport(app.slug), inSitemap: true });
       pages.push({ path: paths.appSupportThanks(app.slug), inSitemap: false });
     }
-    if (app.privacy) {
-      pages.push({ path: paths.appPrivacy(app.slug), inSitemap: true });
-    }
+    if (app.privacy) pages.push({ path: paths.appPrivacy(app.slug), inSitemap: true });
+    if (app.terms) pages.push({ path: paths.appTerms(app.slug), inSitemap: true });
+    if (app.guide) pages.push({ path: paths.appGuide(app.slug), inSitemap: true });
   }
   if (hasSkills()) pages.push({ path: paths.skills(), inSitemap: true });
   pages.push(

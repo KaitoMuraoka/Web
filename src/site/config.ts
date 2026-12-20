@@ -28,3 +28,6 @@ export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
   return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
+
+/** Apple の標準使用許諾契約（EULA）。独自の利用規約が無いアプリの /apps/:slug/terms/ からリンクする */
+export const APPLE_STANDARD_EULA_URL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";

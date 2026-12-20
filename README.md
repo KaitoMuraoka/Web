@@ -2,7 +2,7 @@
 
 # とんとんぼ
 
-個人開発者「とんとんぼ（Kaito Muraoka）」のポートフォリオサイトです。作ったもの（Apps / Skills）を紹介し、アプリのサポートページとプライバシーポリシーを置いています。
+個人開発者「とんとんぼ（Kaito Muraoka）」のポートフォリオサイトです。作ったもの（Apps / Skills）を紹介し、自分で運営しているアプリのサポートページ（FAQ ＋ お問い合わせフォーム）・プライバシーポリシー・利用規約・使い方を置いています。
 
 - 公開 URL: https://tontonbo.netlify.app/
 - 構成: Vite + React + TypeScript + React Router v7（framework mode、`ssr: false` + `prerender`）
@@ -18,7 +18,8 @@
 - [画像の差し替え](#画像の差し替え)
 - [アプリのプラットフォームを追加する](#アプリのプラットフォームを追加する)
 - [カテゴリを追加する](#カテゴリを追加する)
-- [iOS アプリからサポートページを開く](#ios-アプリからサポートページを開く)
+- [アプリのサポート・プライバシーポリシー・利用規約](#アプリのサポートプライバシーポリシー利用規約)
+- [アプリからサポートページを開く](#アプリからサポートページを開く)
 - [Netlify 側の設定](#netlify-側の設定)
 - [ドメインを変えるとき](#ドメインを変えるとき)
 
@@ -67,6 +68,7 @@ src/
     skills.ts           AI エージェント用スキル
     profile.ts          自己紹介・SNS・技術スタック・登壇歴・職歴・連絡先（X）
     privacy.ts          共通のプライバシーポリシー（下書き）
+    support.ts          サポートフォームの項目（お問い合わせの種類・hidden 項目・フォーム名）
     catalog.ts          並び替え・検索などのヘルパー
   platforms/
     registry.tsx        アプリのプラットフォームのレジストリ（appPlatforms）
@@ -75,6 +77,7 @@ src/
     config.ts           SITE_URL などのサイト設定
     paths.ts            URL の組み立て（末尾スラッシュあり）
     pages.ts            作品データから出力するページを列挙（prerender と sitemap に使う）
+    markdown.ts         文書（プライバシーポリシーなど）の本文に使う小さな Markdown パーサー
     categories.tsx      カテゴリ（Apps / Skills）のレジストリ
     validate.ts         作品データの検証
     meta.ts             title・description・canonical・OGP
@@ -99,13 +102,15 @@ netlify.toml            Netlify の設定
 | `/apps/:slug/` | アプリの詳細 | アプリごと |
 | `/apps/:slug/support/` | サポート（FAQ ＋ フォーム） | `support` を設定したアプリ |
 | `/apps/:slug/support/thanks/` | 送信完了 | `support` を設定したアプリ |
-| `/apps/:slug/privacy/` | アプリ別プライバシーポリシー | `privacy` を設定したアプリ |
+| `/apps/:slug/privacy/` | アプリ別のプライバシーポリシー | `privacy` を設定したアプリ |
+| `/apps/:slug/terms/` | アプリ別の利用規約 | `terms` を設定したアプリ |
+| `/apps/:slug/guide/` | 使い方 | `guide` を設定したアプリ |
 | `/skills/` | スキル一覧（`/skills/#slug` で個別のスキルを指せる） | スキルが 1 件以上 |
 | `/privacy/` | 共通のプライバシーポリシー | 常に |
 | `/about/` | 自己紹介 | 常に |
 | `/404/`（`/404.html`） | Not Found | 常に |
 
-**一度公開した URL は変えないでください。** iOS アプリのサポート URL とプライバシーポリシー URL は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / macos / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
+**一度公開した URL は変えないでください。** アプリのサポート URL・プライバシーポリシー URL・使用許諾契約（EULA）は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / macos / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
 
 ## アプリを追加する
 
@@ -115,9 +120,8 @@ netlify.toml            Netlify の設定
    - 並び順は `order`（小さい順）→ `publishedAt`（新しい順）です。
    - iOS アプリで、コミュニティなど外部のアプリは `distribution: "external"` と `externalUrl` を設定します（詳細ページで公式サイトへ誘導します）。
 2. **アイコン・サムネイル・スクリーンショットを置く**（[画像の差し替え](#画像の差し替え)）
-3. **必要なら `support` と `privacy` を設定する**
-   - `support: { faq: [...] }` を設定すると、`/apps/:slug/support/` とお問い合わせフォーム（Netlify Forms、フォーム名 `support-{slug}`）が生成されます。
-   - `privacy: { dataCollected, thirdPartyServices, notes, lastUpdated }` を設定すると、`/apps/:slug/privacy/` が生成されます。`dataCollected` や `thirdPartyServices` を空配列にすると「収集しません」「利用していません」と表示されるので、事実を確認してから空にしてください。
+3. **自分で運営しているアプリなら `support`・`privacy`・`terms`（必要なら `guide`）を設定する**
+   詳しくは[アプリのサポート・プライバシーポリシー・利用規約](#アプリのサポートプライバシーポリシー利用規約)を参照してください。コミュニティなど外部のアプリ（`distribution: "external"`）には設定できません（ビルドが失敗します）。
 4. **確認してデプロイする**
    ```bash
    npm run build
@@ -126,9 +130,10 @@ netlify.toml            Netlify の設定
    npm run verify
    ```
    `main` にマージすると Netlify が自動でデプロイします。
-5. **iOS アプリの場合は App Store Connect に URL を登録する**
+5. **App Store Connect に URL を登録する**
    - サポート URL: `https://tontonbo.netlify.app/apps/{slug}/support/`
    - プライバシーポリシー URL: `https://tontonbo.netlify.app/apps/{slug}/privacy/`
+   - 使用許諾契約（EULA）: 独自の利用規約（`terms.kind: "custom"`）がある場合だけ `https://tontonbo.netlify.app/apps/{slug}/terms/` を登録する。Apple 標準 EULA を使う場合は登録不要
 
 ## スキルを追加する
 
@@ -194,15 +199,36 @@ Apps / Skills と並ぶカテゴリ（例: OSS ライブラリ）を追加する
 5. **カテゴリのレジストリに登録する**: `src/site/categories.tsx` の `categories` に 1 件追加し、トップに出すセクションのコンポーネント（`src/components/home/`）を作ります。ナビゲーションとトップは、作品が 1 件以上あるカテゴリだけを表示します。
 6. **検証を足す**: `src/site/validate.ts` に slug の重複チェックなどを、`scripts/verify.ts` に出力のチェックを追加します。
 
-## iOS アプリからサポートページを開く
+## アプリのサポート・プライバシーポリシー・利用規約
 
-サポートページは URL クエリ `app_version`・`os_version`・`device` を読み取り、フォームの hidden 項目に入れます。アプリの設定画面などから次のように開くと、バージョン情報が問い合わせに添付されます。
+アプリのデータ（`src/content/apps/*.ts`）に次の項目を設定すると、対応するページが生成されます（プリレンダリング・sitemap・`npm run verify` の対象にも自動で入ります）。型は `src/content/types.ts` を参照してください。
+
+| 項目 | 生成されるページ | 内容 |
+| --- | --- | --- |
+| `support: { faq }` | `/apps/:slug/support/`、`/apps/:slug/support/thanks/` | FAQ と Netlify Forms のお問い合わせフォーム（フォーム名 `support-{slug}`） |
+| `privacy: { sections, establishedAt?, lastUpdated, source? }` | `/apps/:slug/privacy/` | アプリ別のプライバシーポリシー |
+| `terms: { kind: "apple-standard" }` | `/apps/:slug/terms/` | Apple 標準 EULA が適用される旨と、Apple の EULA へのリンク（Apple の文面は転載しない） |
+| `terms: { kind: "custom", sections, establishedAt?, lastUpdated, source? }` | `/apps/:slug/terms/` | アプリ独自の利用規約 |
+| `guide: { sections, source? }` | `/apps/:slug/guide/` | 使い方 |
+
+- `sections` は `{ heading, body }` の配列で、`body` は Markdown です。段落（空行区切り。段落内の改行はそのまま改行）、`- ` / `1. ` のリスト（2 文字インデントで入れ子）、`### ` 小見出し、`**太字**`、`[文字](URL)` に対応しています（`src/site/markdown.ts`）。FAQ の回答（`a`）も同じ書き方ができます。
+- `source` は移行元の URL です。画面には出しません。`npm run verify` は、文書の中に移行元のサイトへのリンクが残っていないかをこのホスト名で確認します。
+- 文書ページは、冒頭にアプリ名と制定日・最終更新日、末尾にお問い合わせ先（サポートページ）を出します。本文はすべて静的 HTML に含まれるので、JavaScript なしで読めます。
+- 詳細ページの「サポート」欄には、設定したページへのリンク（お問い合わせ／プライバシーポリシー／利用規約／使い方）だけが並びます。
+- 法的な文面を書き換えたら `lastUpdated` を更新してください。
+
+## アプリからサポートページを開く
+
+サポートページは URL クエリ `app_version`・`os_version`・`device` を読み取り、フォームの hidden 項目に入れます（JavaScript が無効な場合は空のまま送信されます）。アプリの設定画面などから次のように開くと、バージョン情報が問い合わせに添付されます。iOS と macOS の両方で使えます。
 
 ```swift
+import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 enum SupportPage {
-    /// 例: https://tontonbo.netlify.app/apps/{slug}/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
+    /// 例: https://tontonbo.netlify.app/apps/tekuru/support/?app_version=1.2.0%20(45)&os_version=iOS%2018.1&device=iPhone16,2
     @MainActor
     static func url(slug: String) -> URL? {
         var components = URLComponents(string: "https://tontonbo.netlify.app/apps/\(slug)/support/")
@@ -211,7 +237,7 @@ enum SupportPage {
         let build = info?["CFBundleVersion"] as? String ?? "unknown"
         components?.queryItems = [
             URLQueryItem(name: "app_version", value: "\(version) (\(build))"),
-            URLQueryItem(name: "os_version", value: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"),
+            URLQueryItem(name: "os_version", value: osVersion()),
             URLQueryItem(name: "device", value: deviceIdentifier()),
         ]
         // URLComponents は "+" をエンコードしないが、ページ側では "+" が空白として読まれるため明示的にエンコードする
@@ -220,18 +246,37 @@ enum SupportPage {
         return components?.url
     }
 
-    /// 端末の機種 ID（例: "iPhone16,2"）
+    /// 例: "iOS 18.1"、"macOS 15.2.0"
+    @MainActor
+    private static func osVersion() -> String {
+        #if os(iOS) || os(visionOS)
+        return "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
+        #else
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+        #endif
+    }
+
+    /// 端末の機種 ID（例: iPhone は "iPhone16,2"、Mac は "Mac15,3"）
     private static func deviceIdentifier() -> String {
+        #if os(macOS)
+        var size = 0
+        sysctlbyname("hw.model", nil, &size, nil, 0)
+        var model = [CChar](repeating: 0, count: size)
+        sysctlbyname("hw.model", &model, &size, nil, 0)
+        return String(cString: model)
+        #else
         var systemInfo = utsname()
         uname(&systemInfo)
         return withUnsafeBytes(of: &systemInfo.machine) { buffer in
             String(decoding: buffer.prefix(while: { $0 != 0 }), as: UTF8.self)
         }
+        #endif
     }
 }
 
 // SwiftUI での使い方
-// if let url = SupportPage.url(slug: "{slug}") {
+// if let url = SupportPage.url(slug: "tekuru") {
 //     Link("お問い合わせ", destination: url)
 // }
 ```
@@ -247,7 +292,7 @@ enum SupportPage {
 
 ## ドメインを変えるとき
 
-`src/site/config.ts` の `SITE_URL` だけを書き換えてください。canonical、OGP、sitemap.xml、robots.txt、構造化データの URL がすべて切り替わります。App Store Connect に登録したサポート URL・プライバシーポリシー URL も新しいドメインに更新し、旧ドメインからのリダイレクトを Netlify 側で設定してください。
+`src/site/config.ts` の `SITE_URL` だけを書き換えてください。canonical、OGP、sitemap.xml、robots.txt、構造化データの URL がすべて切り替わります。App Store Connect に登録したサポート URL・プライバシーポリシー URL・EULA も新しいドメインに更新し、旧ドメインからのリダイレクトを Netlify 側で設定してください。
 
 ## デザイン
 

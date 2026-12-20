@@ -4,8 +4,11 @@
  * - 作品データの検証（slug の重複・予約語との衝突など）
  * - 作品データから決まる全ページが、本文入りの静的 HTML として出力されていること
  * - スキル一覧に全スキルの名前と公開先へのリンクがあること（スキルの詳細ページが無いこと）
- * - サポートが有効なアプリのページに Netlify Forms のフォームがあること
- * - プライバシーポリシーの本文が HTML に含まれていること
+ * - サポートが有効なアプリのページに Netlify Forms のフォーム（support-{slug}）があること
+ * - アプリ別のプライバシーポリシー・利用規約・使い方が出力され、本文がすべて HTML に含まれていること（JavaScript なしで読める）
+ * - アプリの詳細ページの「サポート」欄から、生成したページへのリンクがあること
+ * - 移行した文書とアプリの詳細ページに、移行元のサイト（閉鎖予定）へのリンクが残っていないこと
+ * - 共通のプライバシーポリシーの本文と、各アプリのプライバシーポリシーへのリンクが HTML に含まれていること
  * - 0 件のプラットフォーム・カテゴリのページが出力されていないこと
  * - sitemap.xml / robots.txt / 404.html があること
  *
@@ -16,8 +19,11 @@ import { join, relative } from "node:path";
 import { apps, appsOfPlatform, skills } from "../src/content/catalog";
 import { commonPrivacyPolicy } from "../src/content/privacy";
 import { contactX } from "../src/content/profile";
+import { PREFILL_FIELDS, SUPPORT_TYPES, supportFormName } from "../src/content/support";
+import type { App, DocSection } from "../src/content/types";
 import { appPlatforms, platformKeys } from "../src/platforms/registry";
-import { SITE_URL, absoluteUrl } from "../src/site/config";
+import { APPLE_STANDARD_EULA_URL, SITE_URL, absoluteUrl } from "../src/site/config";
+import { markdownLinks, markdownTexts } from "../src/site/markdown";
 import { getSitePages } from "../src/site/pages";
 import { paths } from "../src/site/paths";
 import { findContentErrors } from "../src/site/validate";
@@ -65,6 +71,64 @@ function mainText(html: string): string {
 
 function includesText(html: string, text: string): boolean {
   return html.includes(escapeHtml(text));
+}
+
+/** 比較用に、空白をすべて取り除く */
+function squash(text: string): string {
+  return text.replace(/\s+/g, "");
+}
+
+/** <main> の本文から、タグを取り除いて（間に空白を入れずに）エンティティを戻したもの。空白は取り除く */
+function mainPlainText(html: string): string {
+  const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? "";
+  return squash(
+    main
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<span class="visually-hidden">[^<]*<\/span>/g, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;/g, "'")
+      .replace(/&amp;/g, "&"),
+  );
+}
+
+/** 文書の見出しと本文（Markdown を表示した文字）がすべてページに含まれているか。含まれていないものを返す */
+function missingDocTexts(html: string, sections: readonly DocSection[]): string[] {
+  const text = mainPlainText(html);
+  const missing: string[] = [];
+  for (const section of sections) {
+    for (const fragment of [...(section.heading ? [section.heading] : []), ...markdownTexts(section.body)]) {
+      if (!text.includes(squash(fragment))) missing.push(fragment);
+    }
+  }
+  return missing;
+}
+
+/** 移行元のサイトのホスト名（文書の source から集める） */
+const sourceHosts = new Set(
+  apps.flatMap((app) =>
+    [app.privacy?.source, app.terms?.kind === "custom" ? app.terms.source : undefined, app.guide?.source]
+      .filter((url): url is string => url !== undefined)
+      .map((url) => new URL(url).host),
+  ),
+);
+
+/**
+ * 文書ページ（サポート・プライバシーポリシー・利用規約・使い方）の本文（<main>）に、移行元のサイトへのリンクが残っていないか。
+ * フッターの SNS リンク（Qiita のプロフィールなど）は対象外。
+ */
+function checkNoSourceLinks(app: App, urlPath: string, html: string, sections: readonly DocSection[] = []): void {
+  const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? "";
+  for (const host of sourceHosts) {
+    check(!main.includes(`//${host}`), `${urlPath}: 移行元のサイト（${host}）へのリンクが本文に残っています`);
+    for (const section of sections) {
+      for (const link of markdownLinks(section.body)) {
+        check(!link.includes(host), `apps/${app.slug}: 「${section.heading}」に移行元のサイトへのリンク ${link} が残っています`);
+      }
+    }
+  }
 }
 
 // ---------- 1. 作品データ ----------
@@ -142,37 +206,95 @@ for (const app of apps) {
     check(html.includes(`href="${app.url}"`) && html.includes("サイトを開く"), `${paths.app(app.slug)}: 「サイトを開く」がありません`);
   }
 
-  // サポート
-  const supportHtml = readPage(paths.appSupport(app.slug));
-  if (app.support) {
-    const formName = `support-${app.slug}`;
-    const s = supportHtml ?? "";
-    check(s.includes(`<form`) && s.includes(`name="${formName}"`), `${paths.appSupport(app.slug)}: <form name="${formName}"> がありません`);
-    check(new RegExp(`<form[^>]*name="${formName}"[^>]*data-netlify="true"`).test(s), `${paths.appSupport(app.slug)}: フォームに data-netlify="true" がありません`);
-    check(s.includes(`netlify-honeypot="bot-field"`) && s.includes(`name="bot-field"`), `${paths.appSupport(app.slug)}: ハニーポットがありません`);
-    check(
-      s.includes(`<input type="hidden" name="form-name" value="${formName}"/>`),
-      `${paths.appSupport(app.slug)}: hidden の form-name がありません`,
-    );
-    check(s.includes(`action="${paths.appSupportThanks(app.slug)}"`), `${paths.appSupport(app.slug)}: action が送信完了ページになっていません`);
-    for (const field of ["email", "type", "message", "app_version", "os_version", "device"]) {
-      check(s.includes(`name="${field}"`), `${paths.appSupport(app.slug)}: 項目 ${field} がありません`);
+  // 詳細ページの「サポート」欄から、生成したページへのリンクがあること
+  const supportSection = /<section[^>]*aria-labelledby="app-support"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+  const docPages: [boolean, string, string][] = [
+    [Boolean(app.support), paths.appSupport(app.slug), "お問い合わせ"],
+    [Boolean(app.privacy), paths.appPrivacy(app.slug), "プライバシーポリシー"],
+    [Boolean(app.terms), paths.appTerms(app.slug), "利用規約"],
+    [Boolean(app.guide), paths.appGuide(app.slug), "使い方"],
+  ];
+  for (const [enabled, docPath, label] of docPages) {
+    if (enabled) {
+      check(supportSection.includes(`href="${docPath}"`), `${paths.app(app.slug)}: 「サポート」欄に${label}（${docPath}）へのリンクがありません`);
+    } else {
+      check(!readPage(docPath), `${docPath}: 設定していないのに${label}のページが出力されています`);
     }
-    check(existsSync(htmlPath(paths.appSupportThanks(app.slug))), `${paths.appSupportThanks(app.slug)}: 送信完了ページがありません`);
-  } else {
-    check(!supportHtml, `${paths.appSupport(app.slug)}: support を設定していないのにサポートページがあります`);
+  }
+  if (app.support || app.privacy || app.terms || app.guide) {
+    // 旧サイト（移行元）は閉鎖予定なので、詳細ページの本文からリンクしない（フッターの SNS リンクは対象外）
+    const detailMain = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? "";
+    for (const host of sourceHosts) {
+      check(!detailMain.includes(`//${host}`), `${paths.app(app.slug)}: 移行元のサイト（${host}）へのリンクが残っています`);
+    }
+    // 共通の /privacy/ と X は「サポート」欄に出さない（各アプリのページに置き換えた）
+    check(!supportSection.includes(`href="${paths.privacy()}"`), `${paths.app(app.slug)}: 「サポート」欄に共通のプライバシーポリシーが残っています`);
   }
 
-  // アプリ別プライバシー
-  const privacyHtml = readPage(paths.appPrivacy(app.slug));
-  if (app.privacy) {
-    const p = privacyHtml ?? "";
-    check(includesText(p, commonPrivacyPolicy.intro), `${paths.appPrivacy(app.slug)}: 共通の方針の本文がありません`);
-    for (const item of app.privacy.dataCollected) {
-      check(includesText(p, item), `${paths.appPrivacy(app.slug)}: dataCollected「${item}」がありません`);
+  // サポート
+  if (app.support) {
+    const supportPath = paths.appSupport(app.slug);
+    const formName = supportFormName(app.slug);
+    const s = readPage(supportPath) ?? "";
+    check(s.includes(`<form`) && s.includes(`name="${formName}"`), `${supportPath}: <form name="${formName}"> がありません`);
+    check(new RegExp(`<form[^>]*name="${formName}"[^>]*data-netlify="true"`).test(s), `${supportPath}: フォームに data-netlify="true" がありません`);
+    check(new RegExp(`<form[^>]*method="POST"`).test(s), `${supportPath}: フォームが method="POST" になっていません`);
+    check(s.includes(`netlify-honeypot="bot-field"`) && s.includes(`name="bot-field"`), `${supportPath}: ハニーポットがありません`);
+    check(s.includes(`<input type="hidden" name="form-name" value="${formName}"/>`), `${supportPath}: hidden の form-name がありません`);
+    check(s.includes(`action="${paths.appSupportThanks(app.slug)}"`), `${supportPath}: action が送信完了ページになっていません`);
+    const emailInput = /<input[^>]*name="email"[^>]*>/.exec(s)?.[0] ?? "";
+    check(emailInput.includes('type="email"') && emailInput.includes("required"), `${supportPath}: メールアドレス（必須）がありません`);
+    const messageInput = /<textarea[^>]*name="message"[^>]*>/.exec(s)?.[0] ?? "";
+    check(messageInput.includes("required"), `${supportPath}: 内容（必須）がありません`);
+    for (const type of SUPPORT_TYPES) {
+      check(s.includes(`<option value="${type}"`), `${supportPath}: お問い合わせの種類「${type}」がありません`);
     }
-  } else {
-    check(!privacyHtml, `${paths.appPrivacy(app.slug)}: privacy を設定していないのにプライバシーページがあります`);
+    for (const field of PREFILL_FIELDS) {
+      check(new RegExp(`<input type="hidden" name="${field}"`).test(s), `${supportPath}: hidden 項目 ${field} がありません`);
+    }
+    for (const { q, a } of app.support.faq) {
+      check(missingDocTexts(s, [{ heading: q, body: a }]).length === 0, `${supportPath}: FAQ「${q}」の本文がありません`);
+    }
+    if (app.privacy) check(s.includes(`href="${paths.appPrivacy(app.slug)}"`), `${supportPath}: アプリのプライバシーポリシーへのリンクがありません`);
+    check(s.includes(`href="${contactX.url}"`), `${supportPath}: X へのリンクがありません`);
+    checkNoSourceLinks(app, supportPath, s, app.support.faq.map(({ q, a }) => ({ heading: q, body: a })));
+
+    const thanks = readPage(paths.appSupportThanks(app.slug)) ?? "";
+    check(thanks, `${paths.appSupportThanks(app.slug)}: 送信完了ページがありません`);
+    check(
+      thanks.includes(`href="${paths.app(app.slug)}"`) && thanks.includes(`href="${paths.home()}"`),
+      `${paths.appSupportThanks(app.slug)}: アプリのページとトップへ戻るリンクがありません`,
+    );
+  }
+
+  // プライバシーポリシー・利用規約・使い方
+  type Doc = { intro?: string; sections: readonly DocSection[]; footnote?: string; lastUpdated?: string; establishedAt?: string };
+  const docs: [string, Doc | undefined][] = [
+    [paths.appPrivacy(app.slug), app.privacy],
+    [paths.appTerms(app.slug), app.terms?.kind === "custom" ? app.terms : undefined],
+    [paths.appGuide(app.slug), app.guide],
+  ];
+  for (const [docPath, doc] of docs) {
+    if (!doc) continue;
+    const d = readPage(docPath) ?? "";
+    // 前文と注記も本文として確認する（見出しなしの節として扱う）
+    const allSections: DocSection[] = [
+      ...(doc.intro ? [{ heading: "", body: doc.intro }] : []),
+      ...doc.sections,
+      ...(doc.footnote ? [{ heading: "", body: doc.footnote }] : []),
+    ];
+    const missing = missingDocTexts(d, allSections);
+    check(missing.length === 0, `${docPath}: 本文の一部が HTML にありません: ${missing.slice(0, 3).join(" / ")}`);
+    check(includesText(d, app.name), `${docPath}: アプリ名がありません`);
+    if (doc.lastUpdated) check(d.includes(`dateTime="${doc.lastUpdated}"`), `${docPath}: 最終更新日がありません`);
+    if (doc.establishedAt) check(d.includes(`dateTime="${doc.establishedAt}"`), `${docPath}: 制定日がありません`);
+    if (app.support) check(d.includes(`href="${paths.appSupport(app.slug)}"`), `${docPath}: 末尾にサポートページへのリンクがありません`);
+    checkNoSourceLinks(app, docPath, d, allSections);
+  }
+  if (app.terms?.kind === "apple-standard") {
+    const t = readPage(paths.appTerms(app.slug)) ?? "";
+    check(t.includes(`href="${APPLE_STANDARD_EULA_URL}"`), `${paths.appTerms(app.slug)}: Apple 標準 EULA へのリンクがありません`);
+    check(t.includes("標準使用許諾契約"), `${paths.appTerms(app.slug)}: Apple 標準 EULA が適用される旨がありません`);
   }
 }
 
@@ -227,6 +349,17 @@ check(includesText(privacyHtml, commonPrivacyPolicy.intro), `${paths.privacy()}:
 for (const section of commonPrivacyPolicy.sections) {
   check(includesText(privacyHtml, section.heading), `${paths.privacy()}: 見出し「${section.heading}」がありません`);
 }
+for (const app of apps.filter((a) => a.privacy)) {
+  check(privacyHtml.includes(`href="${paths.appPrivacy(app.slug)}"`), `${paths.privacy()}: ${app.name} のプライバシーポリシーへのリンクがありません`);
+}
+for (const item of ["メールアドレス", "お問い合わせの内容", "アプリのバージョン", "OS のバージョン", "端末の機種"]) {
+  if (apps.some((a) => a.support)) check(privacyHtml.includes(item), `${paths.privacy()}: サポートフォームで受け取る情報「${item}」の記載がありません`);
+}
+const aboutHtml = readPage(paths.about()) ?? "";
+for (const app of apps.filter((a) => a.support)) {
+  check(aboutHtml.includes(`href="${paths.appSupport(app.slug)}"`), `${paths.about()}: ${app.name} のサポートページへの案内がありません`);
+}
+check(!/公式サイトか、X から/.test(homeHtml + aboutHtml), `トップ・/about/・フッターに古い案内（公式サイトか X）が残っています`);
 check(!existsSync(join(OUT_DIR, "contact")), `/contact/ が出力されています（一般的なお問い合わせページは作らない）`);
 for (const page of [paths.home(), paths.about()]) {
   check(readPage(page)?.includes(`href="${contactX.url}"`), `${page}: X への案内がありません`);
