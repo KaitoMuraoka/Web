@@ -1631,53 +1631,196 @@ ol {
   font-weight: 600;
 }
 
-/* 登壇歴・職歴のカード（作品のカードと同じ枠） */
-.check-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 20px;
-  list-style: none;
+.bullets {
   margin: 0;
+}
+
+/* ---------- 職歴のタイムライン ---------- */
+/*
+ * 左端の縦線に沿って新しい順に並べる 1 カラム（PC でもスマホでも同じ）。
+ * 縦線は各項目の ::before をつなげて引き、最初と最後の項目では点の中心で止める。
+ * --timeline-dot-center は項目の上端から点の中心までの距離（期間の 1 行目の中央に合わせる）。
+ */
+.timeline {
+  --timeline-card-pad: 1rem;
+  --timeline-indent: 1.75rem;
+  --timeline-line: color-mix(in srgb, var(--color-text) 35%, var(--color-bg));
+  --timeline-period-center: calc(var(--small-font-size) * var(--line-height) / 2);
+  max-width: var(--container-narrow);
+  margin: 0 auto;
   padding: 0;
+  list-style: none;
 }
 
-.check-card {
-  display: flex;
+@media screen and (min-width: 768px) {
+  .timeline {
+    --timeline-card-pad: 1.5rem;
+    --timeline-indent: 2.5rem;
+  }
 }
 
-.check-card__body {
-  width: 100%;
-  padding: 1.25rem 1.5rem;
+.timeline__item {
+  --timeline-dot-size: 16px;
+  --timeline-dot-center: calc(var(--timeline-card-pad) + var(--timeline-period-center));
+  position: relative;
+  padding: 0 0 2rem var(--timeline-indent);
+}
+
+.timeline__item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline__item--minor {
+  --timeline-dot-size: 10px;
+  --timeline-dot-center: var(--timeline-period-center);
+}
+
+.timeline__item::before {
+  position: absolute;
+  content: "";
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: var(--timeline-line);
+}
+
+.timeline__item:first-child::before {
+  top: var(--timeline-dot-center);
+}
+
+.timeline__item:last-child::before {
+  bottom: auto;
+  height: var(--timeline-dot-center);
+}
+
+.timeline__item:only-child::before {
+  display: none;
+}
+
+.timeline__dot {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--timeline-dot-center) - var(--timeline-dot-size) / 2);
+  left: calc(8px - var(--timeline-dot-size) / 2);
+  width: var(--timeline-dot-size);
+  height: var(--timeline-dot-size);
+  border: 3px solid var(--timeline-line);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+
+.timeline__item--minor .timeline__dot {
+  border-width: 2px;
+}
+
+/* 現職は点を水色で塗り、外側に薄い輪を付ける（期間の「Present」でも判別できる） */
+.timeline__item--current .timeline__dot {
+  border-color: var(--first-color);
+  background: var(--first-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--first-color) 30%, transparent);
+}
+
+.timeline__card {
+  padding: var(--timeline-card-pad);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-bg);
 }
 
-.check-card__title {
-  color: var(--color-heading);
-  font-size: 1.0625rem;
-  line-height: 1.45;
+.timeline__item--current .timeline__card {
+  border-color: color-mix(in srgb, var(--first-color) 70%, var(--color-border));
 }
 
-.check-card__period {
-  display: block;
-  margin-bottom: 2px;
+.timeline__card > :last-child,
+.timeline__project > :last-child {
+  margin-bottom: 0;
+}
+
+.timeline__period {
+  margin: 0;
   font-size: var(--small-font-size);
   font-weight: 600;
   color: var(--color-text);
 }
 
-.inline-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* .badge--active と同じ配色（文字は見出しの色なのでコントラストを保てる） */
+.timeline__present {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--first-color) 25%, var(--color-bg));
+  color: var(--color-heading);
+  font-weight: 700;
+  line-height: 1.6;
 }
 
-.bullets {
+.timeline__title {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.timeline__item--minor .timeline__title {
   margin: 0;
+  font-size: 0.9375rem;
+}
+
+.timeline__summary {
+  margin: 0 0 0.75rem;
+}
+
+.timeline__highlights {
+  margin: 0 0 1rem;
+  list-style-type: disc;
+}
+
+.timeline__highlights li + li {
+  margin-top: 0.25rem;
+}
+
+.timeline__projects {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__project {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-tint);
+}
+
+@media screen and (min-width: 768px) {
+  .timeline__project {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.timeline__project-name {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--normal-font-size);
+  line-height: 1.5;
+}
+
+.timeline__project-meta {
+  margin: 0.125rem 0 0.75rem;
+  font-size: var(--small-font-size);
+}
+
+/* 技術タグ：小さなピル型。幅が足りなければ折り返す */
+.chips--pill {
+  gap: 0.375rem;
+}
+
+.chips--pill .chip {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
 }
 
 /* ---------- 404 ---------- */

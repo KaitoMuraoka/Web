@@ -19,17 +19,27 @@ export type TechStackGroup = {
   items?: string[];
 };
 
-export type Talk = {
-  title: string;
-  description: string;
-  links: { label: string; url: string }[];
+/** 職歴の中のプロジェクト（1 つの会社で複数のプロジェクトに関わった場合に使う） */
+export type Project = {
+  name: string;
+  role: string;
+  team: string;
+  summary: string;
+  highlights: string[];
+  tags: string[];
 };
 
+/**
+ * 職歴の 1 項目。period は "YYYY-MM" の形で書く（現職は end を "Present" にする）。
+ * summary・highlights・tags・projects の無い項目（大学卒業など）は、期間とタイトルだけの小さな表示になる。
+ */
 export type WorkHistoryItem = {
-  period: string;
+  period: { start: string; end: string | "Present" }; // "YYYY-MM"
   title: string;
-  description: string;
+  summary?: string;
   highlights?: string[];
+  tags?: string[];
+  projects?: Project[];
 };
 
 export const profile = {
@@ -70,41 +80,56 @@ export const techStack: TechStackGroup[] = [
   { name: "Firebase" },
 ];
 
-export const talks: Talk[] = [
-  {
-    title: "Swift 愛好会 vol.74@オンライン",
-    description: "社会人になって初めての登壇でした。「JSONEncoderで詰まった話」についてお話ししました。",
-    links: [
-      { label: "イベントページ（connpass）", url: "https://love-swift.connpass.com/event/283601/" },
-      { label: "登壇レポート（note）", url: "https://note.com/ktombow1110/n/n5bc336fd1287" },
-    ],
-  },
-  {
-    title: "集まれSwift好き！Swift愛好会スピンオフ WWDC24セッション要約会 @ DeNA",
-    description: "Swift愛好会スピンオフの WWDC24 の要約会に Xcode16 について登壇しました。",
-    links: [
-      { label: "イベントページ（connpass）", url: "https://love-swift.connpass.com/event/319801/" },
-      { label: "登壇レポート（note）", url: "https://note.com/ktombow1110/n/n09c900e6e125" },
-    ],
-  },
-];
-
+/**
+ * 職歴。About ページの Work History に、開始月の新しい順に並べて表示する（配列の順番は問わない）。
+ * 追加・編集はこの配列だけを変更すればよい。
+ */
 export const workHistory: WorkHistoryItem[] = [
   {
-    period: "2023年3月",
-    title: "大学卒業",
-    description:
-      "東海大学理学部物理学科を卒業。専門は物性物理学で、量子コンピュータアルゴリズムを卒業研究で修めました。物理学以外にも、数学、情報数理学、憲法学を修めました。また、趣味でプログラミングに興味を持ち、Web、機械学習、モバイルアプリ(iOS) などさまざまな分野を経験しました。",
+    period: { start: "2025-04", end: "Present" },
+    title: "株式会社スタメン（BtoB SaaS）/ プロダクトエンジニア",
+    summary: "iOSを中心に、AndroidやRuby on Railsまで領域を広げてプロダクト開発を担当。",
+    highlights: [
+      "社内教育やスキル測定のためのテスト機能で、新機能の追加と既存機能の拡張を担当",
+      "Claude Codeを活用し、仕様からバックエンド（Ruby on Rails）・フロントエンド（Next.js）の実装まで一貫して対応",
+      "iOSのLiquid Glassと、折りたたみ型のiPhone Duoに対応",
+      "新機能のiOS開発からリリースまでを担当",
+    ],
+    tags: ["Swift", "Kotlin", "Ruby on Rails", "Next.js", "Claude Code"],
   },
   {
-    period: "2023年4月~現在",
-    title: "受託系Web企業",
-    description: "新卒で現在の企業に就職。iOS(Swift, UIKit, SwiftUI)、Android(Java, Kotlin, AndroidView) を経験。",
-    highlights: [
-      "スポーツニュースアプリの保守",
-      "OMO の iOS アプリの保守",
-      "AIを用いたリフォームアプリの新規開発",
-      "新卒教育(iOSを担当)",
+    period: { start: "2024-04", end: "2025-03" },
+    title: "Web系受託開発企業（BtoC）/ iOS・Androidアプリエンジニア",
+    summary: "BtoC向けアプリの受託開発で、新規アプリの開発と既存アプリの保守を並行して担当。",
+    projects: [
+      {
+        name: "お部屋のコーディネート・家具検索アプリ（新規開発）",
+        role: "iOSエンジニア",
+        team: "チーム5名",
+        summary: "他のプロジェクトと並行しながら、限られた開発期間の中で、新規iOSアプリの実装からリリースまでを担当。",
+        highlights: [
+          "担当機能の実装に加え、改善点やバグを自分でIssueにし、Pull Requestで修正",
+          "並行していたプロジェクトに影響を出さずにリリースを完了",
+        ],
+        tags: ["SwiftUI", "Swift", "SPM"],
+      },
+      {
+        name: "スポーツニュースアプリ（保守開発）",
+        role: "iOS・Androidエンジニア",
+        team: "エンジニア1名体制",
+        summary: "設計からリリースまでの開発全般と、クライアントとのやり取りを一人で担当。",
+        highlights: [
+          "AndroidアプリをJavaからKotlinにリプレイスし、ユニットテストとドキュメントを整備",
+          "CocoaPodsからSPMへ、R.swiftからString Catalogへ移行",
+          "GitHub Actionsで自動化を導入し、社内の他プロジェクトと同じ水準の開発体制に引き上げ",
+          "新卒エンジニアでも問題なく開発できる環境を構築",
+        ],
+        tags: ["Swift", "UIKit", "Kotlin", "Android View", "SPM", "Swift Testing", "CircleCI", "GitHub Actions"],
+      },
     ],
+  },
+  {
+    period: { start: "2023-03", end: "2023-03" },
+    title: "大学卒業",
   },
 ];
