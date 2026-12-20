@@ -13,6 +13,8 @@ export default [
   route("apps/:slug/support", "routes/app-support.tsx"),
   route("apps/:slug/support/thanks", "routes/app-support-thanks.tsx"),
   route("apps/:slug/privacy", "routes/app-privacy.tsx"),
+  route("apps/:slug/terms", "routes/app-terms.tsx"),
+  route("apps/:slug/guide", "routes/app-guide.tsx"),
   route("skills", "routes/skills.tsx"),
   route("privacy", "routes/privacy.tsx"),
   route("about", "routes/about.tsx"),

@@ -23,6 +23,16 @@ const linkIcons: Record<LinkKind, IconName> = {
   other: "link",
 };
 
+/** 詳細ページの「サポート」欄のリンク。ページを生成しているものだけを返す */
+export function appSupportLinks(app: App): { label: string; to: string }[] {
+  return [
+    ...(app.support ? [{ label: "お問い合わせ", to: paths.appSupport(app.slug) }] : []),
+    ...(app.privacy ? [{ label: "プライバシーポリシー", to: paths.appPrivacy(app.slug) }] : []),
+    ...(app.terms ? [{ label: "利用規約", to: paths.appTerms(app.slug) }] : []),
+    ...(app.guide ? [{ label: "使い方", to: paths.appGuide(app.slug) }] : []),
+  ];
+}
+
 /**
  * アプリ詳細ページの共通レイアウト。
  * プラットフォームごとに違う部分（アイコン・主な導線・対応デバイスなど）は、各プラットフォームの
@@ -43,6 +53,7 @@ export function AppDetailLayout({
   facts?: { label: string; value: ReactNode }[];
   notice?: ReactNode;
 }) {
+  const supportLinks = appSupportLinks(app);
   const paragraphs = app.description.split(/\n{2,}/).filter((p) => p.trim());
   const allFacts = [
     { label: "プラットフォーム", value: platform.label },
@@ -112,39 +123,16 @@ export function AppDetailLayout({
         </section>
       )}
 
-      {(app.support || app.privacy || (app.supportLinks?.length ?? 0) > 0) && (
+      {supportLinks.length > 0 && (
         <section className="app-section" aria-labelledby="app-support">
           <h2 id="app-support">サポート</h2>
           <ul className="link-list">
-            {app.support && (
-              <li>
-                <Link className="link-list__link" to={paths.appSupport(app.slug)}>
+            {supportLinks.map((link) => (
+              <li key={link.to}>
+                <Link className="link-list__link" to={link.to}>
                   <Icon name="arrowRight" />
-                  <span>サポート・お問い合わせ</span>
+                  <span>{link.label}</span>
                 </Link>
-              </li>
-            )}
-            {app.privacy && (
-              <li>
-                <Link className="link-list__link" to={paths.appPrivacy(app.slug)}>
-                  <Icon name="arrowRight" />
-                  <span>プライバシーポリシー</span>
-                </Link>
-              </li>
-            )}
-            {app.supportLinks?.map((link) => (
-              <li key={link.url}>
-                {link.url.startsWith("/") ? (
-                  <Link className="link-list__link" to={link.url}>
-                    <Icon name="arrowRight" />
-                    <span>{link.label}</span>
-                  </Link>
-                ) : (
-                  <ExternalLink href={link.url} className="link-list__link">
-                    <Icon name="link" />
-                    <span>{link.label}</span>
-                  </ExternalLink>
-                )}
               </li>
             ))}
           </ul>

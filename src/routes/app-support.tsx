@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { Markdown } from "../components/Markdown";
 import { NotFound } from "../components/NotFound";
 import { PageHeader } from "../components/PageHeader";
 import { findApp } from "../content/catalog";
 import { contactX } from "../content/profile";
+import { PREFILL_FIELDS, SUPPORT_TYPES, supportFormName } from "../content/support";
 import { notFoundMeta, pageMeta } from "../site/meta";
 import { paths } from "../site/paths";
 import type { Route } from "./+types/app-support";
 
-/** URL クエリから引き継ぐ hidden 項目（アプリの設定画面などから ?app_version=...&os_version=...&device=... で開く） */
-const PREFILL_FIELDS = ["app_version", "os_version", "device"] as const;
+/** URL クエリから hidden 項目に入れる値の最大長 */
 const MAX_PREFILL_LENGTH = 100;
 
 export const meta = ({ params }: Route.MetaArgs) => {
@@ -43,15 +44,19 @@ export default function AppSupportRoute({ params }: Route.ComponentProps) {
   }, []);
 
   if (!app?.support) return <NotFound />;
-  const formName = `support-${app.slug}`;
-  const privacyPath = app.privacy ? paths.appPrivacy(app.slug) : paths.privacy();
+  const formName = supportFormName(app.slug);
 
   return (
     <div className="container page page--narrow">
       <PageHeader
         eyebrow={<Link to={paths.app(app.slug)}>{app.name}</Link>}
         title={`${app.name} のサポート`}
-        lead={<p>よくある質問をご確認のうえ、解決しない場合は下のフォームからお問い合わせください。</p>}
+        lead={
+          <p>
+            よくある質問{app.guide && <>や<Link to={paths.appGuide(app.slug)}>使い方</Link></>}
+            をご確認のうえ、解決しない場合は下のフォームからお問い合わせください。
+          </p>
+        }
       />
 
       <section className="support-section" aria-labelledby="faq">
@@ -61,7 +66,9 @@ export default function AppSupportRoute({ params }: Route.ComponentProps) {
             {app.support.faq.map(({ q, a }) => (
               <div key={q} className="faq__item">
                 <dt>{q}</dt>
-                <dd>{a}</dd>
+                <dd>
+                  <Markdown source={a} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -103,10 +110,12 @@ export default function AppSupportRoute({ params }: Route.ComponentProps) {
 
           <div className="form__field">
             <label htmlFor="support-type">お問い合わせの種類</label>
-            <select id="support-type" name="type" defaultValue="不具合">
-              <option value="不具合">不具合</option>
-              <option value="要望">要望</option>
-              <option value="その他">その他</option>
+            <select id="support-type" name="type" defaultValue={SUPPORT_TYPES[0]}>
+              {SUPPORT_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -118,8 +127,13 @@ export default function AppSupportRoute({ params }: Route.ComponentProps) {
           </div>
 
           <p className="form__note">
-            入力された情報（メールアドレス・内容のほか、アプリから開いた場合はアプリと OS のバージョン、端末の機種）は、お問い合わせへの回答と不具合の調査・改善のためだけに使います。詳しくは
-            <Link to={privacyPath}>プライバシーポリシー</Link>をご覧ください。
+            入力された情報（メールアドレス・お問い合わせの種類と内容のほか、アプリから開いた場合はアプリと OS のバージョン、端末の機種）は、お問い合わせへの回答と、アプリの不具合の調査・改善のためだけに使います。詳しくは
+            {app.privacy && (
+              <>
+                <Link to={paths.appPrivacy(app.slug)}>{app.name} のプライバシーポリシー</Link>と
+              </>
+            )}
+            <Link to={paths.privacy()}>サイト共通のプライバシーポリシー</Link>をご覧ください。
           </p>
 
           <button type="submit" className="button button--primary">
@@ -129,11 +143,11 @@ export default function AppSupportRoute({ params }: Route.ComponentProps) {
       </section>
 
       <p className="support-x-note">
-        アプリに関係しないご連絡は{" "}
+        フォームが使えない場合は{" "}
         <a href={contactX.url} rel="noopener">
           {contactX.label}
         </a>{" "}
-        からどうぞ。
+        でもご連絡いただけます。
       </p>
     </div>
   );

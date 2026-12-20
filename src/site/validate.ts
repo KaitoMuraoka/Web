@@ -1,6 +1,6 @@
 import { allApps } from "../content/apps";
 import { skills } from "../content/skills";
-import type { App, Skill } from "../content/types";
+import type { App, DocSection, Skill } from "../content/types";
 import { appPlatforms, platformKeys } from "../platforms/registry";
 
 /**
@@ -44,7 +44,11 @@ export function findContentErrors(
     }
     errors.push(...entryErrors(where, app));
     if (!COLOR_PATTERN.test(app.themeColor)) errors.push(`${where}: themeColor は #rrggbb 形式にしてください`);
+    errors.push(...documentErrors(where, app));
     if (app.platform === "ios") {
+      if (app.distribution === "external" && (app.support || app.privacy || app.terms || app.guide)) {
+        errors.push(`${where}: distribution が "external" のアプリには support・privacy・terms・guide を設定しないでください（サポートは外部の公式サイトが行うため）`);
+      }
       if (app.distribution === "external" && !app.externalUrl) {
         errors.push(`${where}: distribution が "external" のときは externalUrl が必要です`);
       }
@@ -95,6 +99,47 @@ function entryErrors(
   if (entry.thumbnail !== undefined && !entry.thumbnail.startsWith("/")) errors.push(`${where}: thumbnail は public/ 以下のパス（/ から始まる）にしてください`);
   for (const link of entry.links) {
     if (!isHttpUrl(link.url)) errors.push(`${where}: リンク "${link.url}" が正しくありません`);
+  }
+  return errors;
+}
+
+/** アプリ別の文書（サポート・プライバシーポリシー・利用規約・使い方）の検証 */
+function documentErrors(where: string, app: App): string[] {
+  const errors: string[] = [];
+  const checkDate = (label: string, value: string | undefined, required: boolean) => {
+    if (value === undefined) {
+      if (required) errors.push(`${where}: ${label} が必要です`);
+    } else if (!DATE_PATTERN.test(value)) errors.push(`${where}: ${label} は YYYY-MM-DD 形式にしてください`);
+  };
+  const checkSections = (label: string, sections: readonly DocSection[]) => {
+    if (sections.length === 0) errors.push(`${where}: ${label}.sections が空です`);
+    for (const dup of duplicates(sections.map((s) => s.heading))) errors.push(`${where}: ${label} の見出し「${dup}」が重複しています`);
+    for (const section of sections) {
+      if (!section.heading.trim() || !section.body.trim()) errors.push(`${where}: ${label} に見出しか本文が空の節があります`);
+    }
+  };
+  const checkSource = (label: string, source: string | undefined) => {
+    if (source !== undefined && !isHttpUrl(source)) errors.push(`${where}: ${label}.source "${source}" が正しくありません`);
+  };
+
+  if (app.support) {
+    for (const dup of duplicates(app.support.faq.map((f) => f.q))) errors.push(`${where}: FAQ の質問「${dup}」が重複しています`);
+  }
+  if (app.privacy) {
+    checkSections("privacy", app.privacy.sections);
+    checkDate("privacy.establishedAt", app.privacy.establishedAt, false);
+    checkDate("privacy.lastUpdated", app.privacy.lastUpdated, true);
+    checkSource("privacy", app.privacy.source);
+  }
+  if (app.terms?.kind === "custom") {
+    checkSections("terms", app.terms.sections);
+    checkDate("terms.establishedAt", app.terms.establishedAt, false);
+    checkDate("terms.lastUpdated", app.terms.lastUpdated, true);
+    checkSource("terms", app.terms.source);
+  }
+  if (app.guide) {
+    checkSections("guide", app.guide.sections);
+    checkSource("guide", app.guide.source);
   }
   return errors;
 }

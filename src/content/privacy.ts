@@ -1,5 +1,7 @@
-import { hasAppSupport } from "./catalog";
+import { paths } from "../site/paths";
+import { apps, hasAppSupport } from "./catalog";
 import { contactX } from "./profile";
+import { SUPPORT_TYPES } from "./support";
 
 /**
  * サイトと全作品に共通のプライバシーポリシー。
@@ -11,10 +13,14 @@ import { contactX } from "./profile";
  */
 
 const withForms = hasAppSupport();
+/** アプリ別のプライバシーポリシーがあるアプリ */
+const appsWithPrivacy = apps.filter((app) => app.privacy);
 
 export type PolicyBlock =
   | { type: "p"; text: string }
-  | { type: "ul"; items: string[] };
+  | { type: "ul"; items: string[] }
+  /** サイト内のページへのリンクの箇条書き */
+  | { type: "links"; items: { label: string; to: string }[] };
 
 export type PolicySection = {
   heading: string;
@@ -22,7 +28,7 @@ export type PolicySection = {
 };
 
 export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections: PolicySection[] } = {
-  lastUpdated: "2026-12-13",
+  lastUpdated: "2026-12-20",
   intro:
     "このプライバシーポリシーは、個人開発者「とんとんぼ（Kaito Muraoka）」（以下「私」）が運営するこのウェブサイト（以下「本サイト」）と、私が公開しているアプリ・AI エージェント用スキルなどの作品に共通して適用される方針です。アプリごとの追加事項がある場合は、各アプリのプライバシーポリシーのページに記載します。",
   sections: [
@@ -45,10 +51,31 @@ export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections
                 type: "ul",
                 items: [
                   "メールアドレス",
-                  "お問い合わせの種類（不具合／要望／その他）",
+                  `お問い合わせの種類（${SUPPORT_TYPES.join("／")}）`,
                   "お問い合わせの内容",
-                  "アプリのバージョン、OS のバージョン、端末の機種（アプリからサポートページを開いた場合に、自動で入力されることがあります）",
+                  "アプリのバージョン、OS のバージョン、端末の機種（アプリの中からサポートページを開いた場合に、自動で入力されます）",
                 ],
+              },
+              {
+                type: "p",
+                text: "これらの情報は、お問い合わせへの回答と、アプリの不具合の調査・改善のためだけに使います。メールアドレスは、お問い合わせへの回答のためにだけ使い、それ以外の連絡（お知らせや広告など）には使いません。",
+              },
+            ],
+          },
+        ] satisfies PolicySection[])
+      : []),
+    ...(appsWithPrivacy.length > 0
+      ? ([
+          {
+            heading: "アプリごとの情報の取り扱い",
+            blocks: [
+              {
+                type: "p",
+                text: "各アプリが扱うデータ（位置情報、ヘルスケア、カレンダーなど）の取り扱いについては、各アプリのプライバシーポリシーをご覧ください。",
+              },
+              {
+                type: "links",
+                items: appsWithPrivacy.map((app) => ({ label: `${app.name} のプライバシーポリシー`, to: paths.appPrivacy(app.slug) })),
               },
             ],
           },
@@ -96,9 +123,9 @@ export const commonPrivacyPolicy: { lastUpdated: string; intro: string; sections
           type: "ul",
           items: [
             withForms
-              ? "アプリについて：各アプリのサポートページのお問い合わせフォーム"
+              ? "アプリについて（不具合・要望など）：各アプリのサポートページのお問い合わせフォーム"
               : `アプリについて：各アプリのページに載せている公式サイト、または ${contactX.label} ${contactX.url}`,
-            `そのほかのご連絡：${contactX.label} ${contactX.url}`,
+            `お仕事のご依頼・そのほかのご連絡：${contactX.label} ${contactX.url}`,
           ],
         },
       ],

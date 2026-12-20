@@ -753,6 +753,16 @@ ol {
   font-size: var(--small-font-size);
 }
 
+.contact-note__apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--small-font-size);
+}
+
 .contact-note--compact {
   padding: 0;
   background: none;
@@ -1464,6 +1474,112 @@ ol {
 .policy-date {
   margin-top: 28px;
   font-size: var(--small-font-size);
+}
+
+/* ---------- 文書ページ（アプリ別のプライバシーポリシー・利用規約・使い方） ----------
+ * App Store の審査担当者や利用者が読む文書なので、装飾をつけず読みやすさを最優先にする。
+ * 本文は 17px（16px 以上）・行間 1.8。
+ */
+.doc {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+.doc__header {
+  padding-bottom: 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.doc__app {
+  margin: 0;
+  font-weight: 700;
+}
+
+.doc__title {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.75rem;
+  line-height: 1.4;
+}
+
+.doc__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.doc__dates div {
+  display: flex;
+}
+
+.doc__dates dt::after {
+  content: "：";
+}
+
+.doc__dates dd {
+  margin: 0;
+}
+
+.doc h2 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.doc h3,
+.doc h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.doc p {
+  margin: 0 0 1em;
+}
+
+.doc ul,
+.doc ol {
+  margin: 0 0 1em;
+  padding-left: 1.6em;
+}
+
+.doc li + li {
+  margin-top: 0.25em;
+}
+
+.doc li > ul,
+.doc li > ol {
+  margin: 0.25em 0 0;
+}
+
+.doc a {
+  overflow-wrap: anywhere;
+}
+
+.doc__intro {
+  margin-top: 1.5rem;
+}
+
+.doc__footnote {
+  margin-top: 2rem;
+  font-size: 0.9375rem;
+}
+
+.doc__footer {
+  margin-top: 3rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.faq dd p {
+  margin: 0 0 0.5em;
+}
+
+.faq dd p:last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- About ---------- */
