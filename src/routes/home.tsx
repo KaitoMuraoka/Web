@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { ContactNote } from "../components/ContactNote";
 import { HelloHero } from "../components/home/HelloHero";
 import { Icon } from "../components/Icon";
 import { ProfileIntro } from "../components/ProfileIntro";
@@ -43,7 +42,6 @@ export default function Home() {
                   <Icon name="arrowRight" />
                 </Link>
               </p>
-              <ContactNote />
             </ProfileIntro>
           </div>
         </section>

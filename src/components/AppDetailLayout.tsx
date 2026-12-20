@@ -112,7 +112,7 @@ export function AppDetailLayout({
         </section>
       )}
 
-      {(app.support || app.privacy) && (
+      {(app.support || app.privacy || (app.supportLinks?.length ?? 0) > 0) && (
         <section className="app-section" aria-labelledby="app-support">
           <h2 id="app-support">サポート</h2>
           <ul className="link-list">
@@ -132,6 +132,21 @@ export function AppDetailLayout({
                 </Link>
               </li>
             )}
+            {app.supportLinks?.map((link) => (
+              <li key={link.url}>
+                {link.url.startsWith("/") ? (
+                  <Link className="link-list__link" to={link.url}>
+                    <Icon name="arrowRight" />
+                    <span>{link.label}</span>
+                  </Link>
+                ) : (
+                  <ExternalLink href={link.url} className="link-list__link">
+                    <Icon name="link" />
+                    <span>{link.label}</span>
+                  </ExternalLink>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       )}

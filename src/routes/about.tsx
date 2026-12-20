@@ -11,7 +11,6 @@ export const meta = () =>
     title: "About",
     description: `${profile.name}（${profile.fullName}）の自己紹介。技術スタック、登壇歴、職歴を紹介しています。`,
     path: paths.about(),
-    image: profile.avatar,
   });
 
 /** 旧サイトの About / Skills / Speaking Experience / Work History を 1 ページにまとめたもの */

@@ -18,8 +18,8 @@ export function pageMeta({
   /** ページ名。undefined ならトップページ用のタイトルにする */
   title?: string;
   description?: string;
-  /** canonical にするパス（末尾スラッシュあり） */
-  path: string;
+  /** canonical にするパス（末尾スラッシュあり）。省略すると canonical と og:url を出さない（404 ページ用） */
+  path?: string;
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
@@ -27,18 +27,18 @@ export function pageMeta({
   extra?: MetaDescriptor[];
 }): MetaDescriptor[] {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — ${SITE_TAGLINE}`;
-  const url = absoluteUrl(path);
+  const url = path === undefined ? undefined : absoluteUrl(path);
   return [
     { title: fullTitle },
     { name: "description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
+    ...(url ? [{ tagName: "link", rel: "canonical", href: url }] : []),
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:type", content: type },
     { property: "og:locale", content: "ja_JP" },
     { property: "og:title", content: title ?? fullTitle },
     { property: "og:description", content: description },
     { property: "og:image", content: absoluteUrl(image) },
-    { property: "og:url", content: url },
+    ...(url ? [{ property: "og:url", content: url }] : []),
     { name: "twitter:card", content: "summary_large_image" },
     ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
     ...(jsonLd ? [{ "script:ld+json": jsonLd }] : []),
@@ -50,7 +50,6 @@ export function notFoundMeta(): MetaDescriptor[] {
   return pageMeta({
     title: "ページが見つかりません",
     description: "お探しのページは見つかりませんでした。",
-    path: "/404/",
     noindex: true,
   });
 }
