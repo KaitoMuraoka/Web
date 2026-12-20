@@ -66,7 +66,7 @@ src/
     apps/web.ts         Web アプリ
     apps/index.ts       全アプリをまとめる
     skills.ts           AI エージェント用スキル
-    profile.ts          自己紹介・SNS・技術スタック・登壇歴・職歴・連絡先（X）
+    profile.ts          自己紹介・SNS・技術スタック・職歴・連絡先（X）
     privacy.ts          共通のプライバシーポリシー（下書き）
     catalog.ts          並び替え・検索などのヘルパー
   platforms/

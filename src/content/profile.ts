@@ -19,12 +19,6 @@ export type TechStackGroup = {
   items?: string[];
 };
 
-export type Talk = {
-  title: string;
-  description: string;
-  links: { label: string; url: string }[];
-};
-
 /** 職歴の中のプロジェクト（1 つの会社で複数のプロジェクトに関わった場合に使う） */
 export type Project = {
   name: string;
@@ -84,25 +78,6 @@ export const techStack: TechStackGroup[] = [
   { name: "Flutter" },
   { name: "GitHub Actions" },
   { name: "Firebase" },
-];
-
-export const talks: Talk[] = [
-  {
-    title: "Swift 愛好会 vol.74@オンライン",
-    description: "社会人になって初めての登壇でした。「JSONEncoderで詰まった話」についてお話ししました。",
-    links: [
-      { label: "イベントページ（connpass）", url: "https://love-swift.connpass.com/event/283601/" },
-      { label: "登壇レポート（note）", url: "https://note.com/ktombow1110/n/n5bc336fd1287" },
-    ],
-  },
-  {
-    title: "集まれSwift好き！Swift愛好会スピンオフ WWDC24セッション要約会 @ DeNA",
-    description: "Swift愛好会スピンオフの WWDC24 の要約会に Xcode16 について登壇しました。",
-    links: [
-      { label: "イベントページ（connpass）", url: "https://love-swift.connpass.com/event/319801/" },
-      { label: "登壇レポート（note）", url: "https://note.com/ktombow1110/n/n09c900e6e125" },
-    ],
-  },
 ];
 
 /**

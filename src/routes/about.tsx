@@ -1,20 +1,19 @@
 import { ContactNote } from "../components/ContactNote";
-import { ExternalLink } from "../components/ExternalLink";
 import { ProfileIntro } from "../components/ProfileIntro";
 import { SectionTitle } from "../components/SectionTitle";
 import { WorkTimeline } from "../components/WorkTimeline";
-import { profile, talks, techStack, workHistory } from "../content/profile";
+import { profile, techStack, workHistory } from "../content/profile";
 import { pageMeta } from "../site/meta";
 import { paths } from "../site/paths";
 
 export const meta = () =>
   pageMeta({
     title: "About",
-    description: `${profile.name}（${profile.fullName}）の自己紹介。技術スタック、登壇歴、職歴を紹介しています。`,
+    description: `${profile.name}（${profile.fullName}）の自己紹介。技術スタックと職歴を紹介しています。`,
     path: paths.about(),
   });
 
-/** 旧サイトの About / Skills / Speaking Experience / Work History を 1 ページにまとめたもの */
+/** 旧サイトの About / Skills / Work History を 1 ページにまとめたもの */
 export default function AboutRoute() {
   return (
     <div className="about">
@@ -55,31 +54,6 @@ export default function AboutRoute() {
             </div>
             <img className="tech__img" src="/images/skill.jpg" alt="" width={1200} height={800} loading="lazy" />
           </div>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="speaking">
-        <div className="container">
-          <SectionTitle id="speaking" sub="登壇歴">
-            Speaking Experience
-          </SectionTitle>
-          <ol className="check-list">
-            {talks.map((talk) => (
-              <li key={talk.title} className="check-card">
-                <div className="check-card__body">
-                  <h3 className="check-card__title">{talk.title}</h3>
-                  <p>{talk.description}</p>
-                  <ul className="inline-links">
-                    {talk.links.map((link) => (
-                      <li key={link.url}>
-                        <ExternalLink href={link.url}>{link.label}</ExternalLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 

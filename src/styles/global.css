@@ -1515,43 +1515,6 @@ ol {
   font-weight: 600;
 }
 
-/* 登壇歴のカード（作品のカードと同じ枠） */
-.check-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.check-card {
-  display: flex;
-}
-
-.check-card__body {
-  width: 100%;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-bg);
-}
-
-.check-card__title {
-  color: var(--color-heading);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.inline-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .bullets {
   margin: 0;
 }
