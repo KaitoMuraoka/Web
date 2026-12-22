@@ -55,4 +55,16 @@ export const skills: Skill[] = [
     targets: ["Agent Skills", "Claude Code"],
     license: "MIT",
   },
+  {
+    slug: "guided-implementation",
+    name: "guided-implementation",
+    tagline: "慣れていない領域の実装を、コードを読んで理解しながら1コミットずつ進める Agent Skill",
+    status: "active",
+    order: 5,
+    tags: ["Agent Skills", "GitHub", "Issue"],
+    links: [],
+    url: "https://github.com/KaitoMuraoka/guided-implementation",
+    targets: ["Agent Skills", "Claude Code"],
+    license: "MIT",
+  },
 ];
