@@ -14,7 +14,7 @@ export function SkillsSection() {
         <SectionTitle id="home-skills" sub="AI エージェント（Claude など）で使うスキル">
           Skills
         </SectionTitle>
-        <SkillGrid skills={skills.slice(0, HOME_LIMIT)} headingLevel={3} />
+        <SkillGrid skills={skills.slice(0, HOME_LIMIT)} headingLevel={3} oneRow />
         <p className="section__more">
           <Link to={paths.skills()} className="button">
             すべて見る<span className="visually-hidden">（Skills の一覧）</span>

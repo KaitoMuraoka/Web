@@ -988,6 +988,38 @@ ol {
   display: flex;
 }
 
+/*
+ * トップのセクション用: 1 行に収まる分だけ表示し、残りは隠す（「すべて見る」から一覧で見る）。
+ * .card-grid の auto-fill の列数は floor((幅 + 20px) / (240px + 20px)) なので、
+ * 2 列目は幅 500px、3 列目は 760px、4 列目は 1020px から並ぶ。それに合わせてカードを出す。
+ * .container の最大幅が 1024px なので、4 列より多くはならない。
+ */
+.card-grid--one-row {
+  container-type: inline-size;
+}
+
+.card-grid--one-row > li:nth-child(n + 2) {
+  display: none;
+}
+
+@container (min-width: 500px) {
+  .card-grid--one-row > li:nth-child(2) {
+    display: flex;
+  }
+}
+
+@container (min-width: 760px) {
+  .card-grid--one-row > li:nth-child(3) {
+    display: flex;
+  }
+}
+
+@container (min-width: 1020px) {
+  .card-grid--one-row > li:nth-child(4) {
+    display: flex;
+  }
+}
+
 .card {
   display: flex;
   width: 100%;
