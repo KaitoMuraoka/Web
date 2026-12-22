@@ -12,6 +12,7 @@ export function EntryCard({
   external = false,
   id,
   media,
+  cornerBadge,
   eyebrow,
   title,
   badges,
@@ -23,6 +24,8 @@ export function EntryCard({
   external?: boolean;
   id?: string;
   media?: ReactNode;
+  /** media の右上に重ねるバッジ。media があるときだけ表示する */
+  cornerBadge?: ReactNode;
   eyebrow?: ReactNode;
   title: string;
   badges?: ReactNode;
@@ -32,7 +35,12 @@ export function EntryCard({
 }) {
   const body = (
     <>
-      {media && <div className="card__media">{media}</div>}
+      {media && (
+        <div className="card__media">
+          {media}
+          {cornerBadge && <div className="card__corner">{cornerBadge}</div>}
+        </div>
+      )}
       <div className="card__body">
         {eyebrow && <div className="card__eyebrow">{eyebrow}</div>}
         <Heading level={headingLevel} className="card__title">

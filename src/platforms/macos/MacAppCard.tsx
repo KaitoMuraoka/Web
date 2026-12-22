@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { ChipList } from "../../components/ChipList";
 import { EntryCard } from "../../components/EntryCard";
 import type { HeadingLevel } from "../../components/Heading";
+import { NewBadge } from "../../components/NewBadge";
 import { StatusBadge } from "../../components/StatusBadge";
 import type { MacApp } from "../../content/types";
 import { paths } from "../../site/paths";
@@ -17,6 +18,7 @@ export function MacAppCard({ app, headingLevel }: { app: MacApp; headingLevel: H
           <img className="app-icon app-icon--mac" src={app.icon} alt="" width={120} height={120} loading="lazy" />
         </div>
       }
+      cornerBadge={<NewBadge addedAt={app.addedAt} />}
       title={app.name}
       badges={<StatusBadge status={app.status} />}
       tagline={app.tagline}

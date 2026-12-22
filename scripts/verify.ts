@@ -10,6 +10,7 @@
  * - 移行した文書とアプリの詳細ページに、移行元のサイト（閉鎖予定）へのリンクが残っていないこと
  * - 共通のプライバシーポリシーの本文と、各アプリのプライバシーポリシーへのリンクが HTML に含まれていること
  * - 0 件のプラットフォーム・カテゴリのページが出力されていないこと
+ * - 「NEW」の表示期間の判定が正しく、静的 HTML に「NEW」が含まれていないこと（閲覧時にブラウザが判定する）
  * - sitemap.xml / robots.txt / 404.html があること
  *
  * 失敗した項目があれば終了コード 1 で終わる。`TODO(owner)` が残っている箇所は警告として一覧表示する。
@@ -24,6 +25,7 @@ import type { App, DocSection } from "../src/content/types";
 import { appPlatforms, platformKeys } from "../src/platforms/registry";
 import { APPLE_STANDARD_EULA_URL, SITE_URL, absoluteUrl } from "../src/site/config";
 import { markdownLinks, markdownTexts } from "../src/site/markdown";
+import { isNew } from "../src/site/newness";
 import { getSitePages } from "../src/site/pages";
 import { paths } from "../src/site/paths";
 import { findContentErrors } from "../src/site/validate";
@@ -341,6 +343,23 @@ const skillsDir = join(OUT_DIR, "skills");
 if (existsSync(skillsDir)) {
   const subdirs = readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory());
   check(subdirs.length === 0, `/skills/ 以下に詳細ページが出力されています: ${subdirs.join(", ")}`);
+}
+
+// ---------- NEW バッジ ----------
+const newBadgeCases: [string, string, boolean][] = [
+  ["2026-12-22", "2026-12-21T23:59:59+09:00", false],
+  ["2026-12-22", "2026-12-22T00:00:00+09:00", true],
+  ["2026-12-22", "2027-03-21T23:59:59+09:00", true],
+  ["2026-12-22", "2027-03-22T00:00:00+09:00", false],
+  // 3 か月後に同じ日が無いときは、その月の末日
+  ["2026-11-30", "2027-02-27T23:59:59+09:00", true],
+  ["2026-11-30", "2027-02-28T00:00:00+09:00", false],
+];
+for (const [addedAt, now, expected] of newBadgeCases) {
+  check(isNew(addedAt, Date.parse(now)) === expected, `NEW: addedAt ${addedAt} の ${now} 時点の判定が ${expected} になっていません`);
+}
+for (const page of getSitePages()) {
+  check(!readPage(page.path)?.includes("badge--new"), `${page.path}: 静的 HTML に NEW が含まれています（期間が過ぎても残る可能性があります）`);
 }
 
 // ---------- 6. プライバシー・連絡手段 ----------

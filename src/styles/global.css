@@ -973,6 +973,11 @@ ol {
   color: var(--dark-color);
 }
 
+.badge--new {
+  background: #c2255c;
+  color: #ffffff;
+}
+
 /* ---------- カード ---------- */
 /* iOS アプリ・Web アプリ・スキルのカードで、余白・角丸・文字サイズを揃える */
 .card-grid {
@@ -1070,10 +1075,19 @@ ol {
 }
 
 .card__media {
+  position: relative;
   aspect-ratio: 16 / 9;
   background: var(--color-tint);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
+}
+
+/* NEW は画面の表示後に付くので、周りの要素が動かないように重ねて置く */
+.card__corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  line-height: 1;
 }
 
 .card__thumbnail {
@@ -1155,6 +1169,11 @@ ol {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.skill-card__badges {
+  display: flex;
+  gap: 6px;
 }
 
 .skill-icon {

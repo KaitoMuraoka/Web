@@ -27,6 +27,8 @@ export type EntryBase = {
   order: number;
   /** 公開日（YYYY-MM-DD） */
   publishedAt?: string;
+  /** このサイトに追加した日（YYYY-MM-DD）。この日から 3 か月間、カードに「NEW」を自動で表示する */
+  addedAt: string;
   tags: string[];
   /** public/ 以下のパス（/images/... の形）。アプリの詳細ページと OGP 画像に使う。16:9 推奨 */
   thumbnail: string;

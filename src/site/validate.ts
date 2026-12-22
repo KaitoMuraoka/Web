@@ -2,6 +2,7 @@ import { allApps } from "../content/apps";
 import { skills } from "../content/skills";
 import type { App, DocSection, Skill } from "../content/types";
 import { appPlatforms, platformKeys } from "../platforms/registry";
+import { isCalendarDate } from "./newness";
 
 /**
  * 作品データの検証。ビルド（react-router.config.ts の prerender）と `npm run verify` の両方から呼ばれ、
@@ -88,13 +89,17 @@ export function validateContent(): void {
 
 function entryErrors(
   where: string,
-  entry: { slug: string; name: string; publishedAt?: string; links: { url: string }[]; thumbnail?: string },
+  entry: { slug: string; name: string; publishedAt?: string; addedAt?: string; links: { url: string }[]; thumbnail?: string },
 ): string[] {
   const errors: string[] = [];
   if (!SLUG_PATTERN.test(entry.slug)) errors.push(`${where}: slug は小文字英数字とハイフンだけにしてください`);
   if (!entry.name.trim()) errors.push(`${where}: name が空です`);
   if (entry.publishedAt !== undefined && !DATE_PATTERN.test(entry.publishedAt)) {
     errors.push(`${where}: publishedAt は YYYY-MM-DD 形式にしてください`);
+  }
+  // ビルドでは型チェックをしないので、書き忘れもここで検出する
+  if (!entry.addedAt || !isCalendarDate(entry.addedAt)) {
+    errors.push(`${where}: addedAt（サイトに追加した日）は必須です。実在する日付を YYYY-MM-DD 形式で書いてください`);
   }
   if (entry.thumbnail !== undefined && !entry.thumbnail.startsWith("/")) errors.push(`${where}: thumbnail は public/ 以下のパス（/ から始まる）にしてください`);
   for (const link of entry.links) {
