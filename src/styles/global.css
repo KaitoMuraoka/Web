@@ -990,31 +990,44 @@ ol {
 
 /*
  * トップのセクション用: 1 行に収まる分だけ表示し、残りは隠す（「すべて見る」から一覧で見る）。
- * .card-grid の auto-fill の列数は floor((幅 + 20px) / (240px + 20px)) なので、
- * 2 列目は幅 500px、3 列目は 760px、4 列目は 1020px から並ぶ。それに合わせてカードを出す。
- * .container の最大幅が 1024px なので、4 列より多くはならない。
+ * 列数を画面幅のメディアクエリで決め、同じ条件でその列数ぶんのカードだけを表示する。
+ * 列数と表示する枚数を同じ条件で切り替えるので、2 行目にはみ出さない。
+ * 境目の幅は、.card-grid の auto-fill（最小 240px、間隔 20px）と .container（左右 1rem の余白）から求めた
+ * 「2 列目が入る幅」に合わせている。.container の最大幅が 1024px なので、4 列より多くはしない。
  */
 .card-grid--one-row {
-  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .card-grid--one-row > li:nth-child(n + 2) {
   display: none;
 }
 
-@container (min-width: 500px) {
+@media screen and (min-width: 532px) {
+  .card-grid--one-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .card-grid--one-row > li:nth-child(2) {
     display: flex;
   }
 }
 
-@container (min-width: 760px) {
+@media screen and (min-width: 792px) {
+  .card-grid--one-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .card-grid--one-row > li:nth-child(3) {
     display: flex;
   }
 }
 
-@container (min-width: 1020px) {
+@media screen and (min-width: 1052px) {
+  .card-grid--one-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .card-grid--one-row > li:nth-child(4) {
     display: flex;
   }
