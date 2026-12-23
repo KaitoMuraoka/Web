@@ -10,6 +10,7 @@
  * - 移行した文書とアプリの詳細ページに、移行元のサイト（閉鎖予定）へのリンクが残っていないこと
  * - 共通のプライバシーポリシーの本文と、各アプリのプライバシーポリシーへのリンクが HTML に含まれていること
  * - 0 件のプラットフォーム・カテゴリのページが出力されていないこと
+ * - 「NEW」の表示期間の判定が正しく、静的 HTML に「NEW」が含まれていないこと（閲覧時にブラウザが判定する）
  * - 言語ごとに、ほかの言語版へのリンク（hreflang と切り替え）があり、サイト内リンクが同じ言語を指していること
  * - 英語のページに日本語が残っていないこと
  * - sitemap.xml / robots.txt / 404.html があること
@@ -29,6 +30,7 @@ import { DEFAULT_LOCALE, LOCALES, localizePath, stripLocale, type Locale, type L
 import { appPlatforms, platformKeys } from "../src/platforms/registry";
 import { APPLE_STANDARD_EULA_URL, SITE_URL, absoluteUrl } from "../src/site/config";
 import { markdownLinks, markdownTexts } from "../src/site/markdown";
+import { isNew } from "../src/site/newness";
 import { getSitePages, type SitePage } from "../src/site/pages";
 import { paths } from "../src/site/paths";
 import { findContentErrors } from "../src/site/validate";
@@ -429,6 +431,23 @@ function checkLocale(locale: Locale): void {
   check(/<footer[\s\S]*?href="https:\/\/x\.com\/Ktombow1110"[\s\S]*?<\/footer>/.test(homeHtml), `フッターに X への案内がありません`);
 }
 for (const locale of LOCALES) checkLocale(locale);
+
+// ---------- NEW バッジ ----------
+const newBadgeCases: [string, string, boolean][] = [
+  ["2026-12-22", "2026-12-21T23:59:59+09:00", false],
+  ["2026-12-22", "2026-12-22T00:00:00+09:00", true],
+  ["2026-12-22", "2027-03-21T23:59:59+09:00", true],
+  ["2026-12-22", "2027-03-22T00:00:00+09:00", false],
+  // 3 か月後に同じ日が無いときは、その月の末日
+  ["2026-11-30", "2027-02-27T23:59:59+09:00", true],
+  ["2026-11-30", "2027-02-28T00:00:00+09:00", false],
+];
+for (const [addedAt, now, expected] of newBadgeCases) {
+  check(isNew(addedAt, Date.parse(now)) === expected, `NEW: addedAt ${addedAt} の ${now} 時点の判定が ${expected} になっていません`);
+}
+for (const page of getSitePages()) {
+  check(!readPage(page.path)?.includes("badge--new"), `${page.path}: 静的 HTML に NEW が含まれています（期間が過ぎても残る可能性があります）`);
+}
 
 // ---------- 7. Netlify 用のファイル ----------
 for (const l of LOCALES) {

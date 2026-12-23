@@ -2,6 +2,7 @@ import { useMessages } from "../../i18n";
 import { ChipList } from "../../components/ChipList";
 import { EntryCard } from "../../components/EntryCard";
 import type { HeadingLevel } from "../../components/Heading";
+import { NewBadge } from "../../components/NewBadge";
 import { StatusBadge } from "../../components/StatusBadge";
 import type { WebApp } from "../../content/types";
 import { paths } from "../../site/paths";
@@ -14,6 +15,7 @@ export function WebAppCard({ app, headingLevel }: { app: WebApp; headingLevel: H
       href={paths.app(app.slug)}
       headingLevel={headingLevel}
       media={<img className="card__thumbnail" src={app.thumbnail} alt="" width={640} height={360} loading="lazy" />}
+      cornerBadge={<NewBadge addedAt={app.addedAt} />}
       title={app.name}
       badges={<StatusBadge status={app.status} />}
       tagline={app.tagline}

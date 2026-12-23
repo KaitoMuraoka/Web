@@ -3,6 +3,7 @@ import type { Skill } from "../content/types";
 import { ChipList } from "./ChipList";
 import { EntryCard } from "./EntryCard";
 import type { HeadingLevel } from "./Heading";
+import { NewBadge } from "./NewBadge";
 import { StatusBadge } from "./StatusBadge";
 
 /** スキルのカード。詳細ページは無いので、公開先（url）へ直接リンクする */
@@ -17,7 +18,10 @@ export function SkillCard({ skill, headingLevel, withId = false }: { skill: Skil
       eyebrow={
         <span className="skill-card__head">
           <SkillIcon skill={skill} />
-          <span className="badge badge--skill">Skill</span>
+          <span className="skill-card__badges">
+            <NewBadge addedAt={skill.addedAt} />
+            <span className="badge badge--skill">Skill</span>
+          </span>
         </span>
       }
       title={skill.name}

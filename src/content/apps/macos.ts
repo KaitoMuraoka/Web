@@ -16,6 +16,7 @@ export const macApps: Translatable<MacApp>[] = [
     status: "active",
     order: 3,
     publishedAt: "2026-01-29",
+    addedAt: "2026-12-19",
     tags: ["メニューバー", "カレンダー", "ミーティング"],
     icon: "/images/apps/meetcuckoo/icon.png",
     thumbnail: "/images/apps/meetcuckoo/thumbnail.png",
