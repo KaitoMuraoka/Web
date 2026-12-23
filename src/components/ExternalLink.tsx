@@ -1,3 +1,4 @@
+import { useMessages } from "../i18n";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
@@ -13,13 +14,14 @@ export function ExternalLink({
   className?: string;
   showIcon?: boolean;
 }) {
+  const t = useMessages();
   return (
     <a href={href} className={className} rel="noopener">
       {children}
       {showIcon && (
         <>
           <Icon name="external" className="icon--external" />
-          <span className="visually-hidden">（外部サイト）</span>
+          <span className="visually-hidden">{t.externalSite}</span>
         </>
       )}
     </a>

@@ -1,3 +1,4 @@
+import { useMessages } from "../../i18n";
 import type { CSSProperties } from "react";
 import { ChipList } from "../../components/ChipList";
 import { EntryCard } from "../../components/EntryCard";
@@ -9,6 +10,7 @@ import { paths } from "../../site/paths";
 
 /** iOS アプリのカード：アプリアイコン（角丸は幅の約 22%）、名前、一言説明、対応デバイス */
 export function IosAppCard({ app, headingLevel }: { app: IosApp; headingLevel: HeadingLevel }) {
+  const t = useMessages();
   return (
     <EntryCard
       href={paths.app(app.slug)}
@@ -22,7 +24,7 @@ export function IosAppCard({ app, headingLevel }: { app: IosApp; headingLevel: H
       title={app.name}
       badges={<StatusBadge status={app.status} />}
       tagline={app.tagline}
-      meta={<ChipList items={app.devices} label="対応デバイス" />}
+      meta={<ChipList items={app.devices} label={t.app.devices} />}
     />
   );
 }

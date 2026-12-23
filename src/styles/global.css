@@ -384,6 +384,45 @@ ol {
   background-color: var(--white-color);
 }
 
+/* 言語の切り替え。狭い画面では短い表記（EN / JA）だけを見せ、正式な名前はスクリーンリーダー用に残す */
+.lang-switch__short {
+  display: none;
+}
+
+@media screen and (max-width: 479px) {
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav__link {
+    padding-inline: 6px;
+  }
+
+  .lang-switch .lang-switch__short {
+    display: inline;
+  }
+
+  .lang-switch .lang-switch__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* さらに狭い画面では、サイト名も見た目だけ隠してロゴの画像を残す */
+@media screen and (max-width: 359px) {
+  .site-logo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .site-header :focus-visible {
   outline-color: var(--white-color);
 }
@@ -1897,4 +1936,9 @@ ol {
     animation: none;
     opacity: 0;
   }
+}
+
+/* 翻訳した文書の冒頭の案内 */
+.translation-notice {
+  font-size: var(--small-font-size);
 }

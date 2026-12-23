@@ -1,26 +1,32 @@
 import { NotFound } from "../components/NotFound";
 import { PageHeader } from "../components/PageHeader";
 import { SkillGrid } from "../components/SkillGrid";
-import { ExternalLink } from "../components/ExternalLink";
-import { skills } from "../content/catalog";
+import { skills as allSkills } from "../content/catalog";
 import { contactX } from "../content/profile";
+import { messages, useLocale, useMessages } from "../i18n";
+import { localeFromPath } from "../i18n/locale";
 import { pageMeta, notFoundMeta } from "../site/meta";
 import { paths } from "../site/paths";
+import type { Route } from "./+types/skills";
 
 /**
  * AI エージェント用スキルの一覧。スキルには詳細ページを作らないので、ここが唯一の紹介場所になる。
  * 各カードは id="{slug}" を持ち、/skills/#{slug} で特定のスキルを指せる。
  */
-export const meta = () => {
-  if (skills.length === 0) return notFoundMeta();
+export const meta = ({ location }: Route.MetaArgs) => {
+  const locale = localeFromPath(location.pathname);
+  const t = messages[locale];
+  const skills = allSkills[locale];
+  if (skills.length === 0) return notFoundMeta(locale);
   return pageMeta({
+    locale,
     title: "Skills",
-    description: "とんとんぼが作った AI エージェント（Claude など）用スキルの一覧です。",
+    description: t.skills.description,
     path: paths.skills(),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "AI エージェント用スキル",
+      name: t.skills.listName,
       numberOfItems: skills.length,
       itemListElement: skills.map((skill, i) => ({
         "@type": "ListItem",
@@ -34,6 +40,9 @@ export const meta = () => {
 };
 
 export default function SkillsRoute() {
+  const t = useMessages();
+  const locale = useLocale();
+  const skills = allSkills[locale];
   if (skills.length === 0) return <NotFound />;
   return (
     <div className="tinted">
@@ -42,11 +51,8 @@ export default function SkillsRoute() {
           title="Skills"
           lead={
             <>
-              <p>AI エージェント（Claude など）で使うスキルです。各カードから公開先（GitHub など）へ移動します。</p>
-              <p className="page-header__note">
-                スキルについてのお問い合わせは、各スキルの公開先（GitHub の Issues など）か{" "}
-                <ExternalLink href={contactX.url}>{contactX.label}</ExternalLink> で受け付けています。
-              </p>
+              <p>{t.skills.lead}</p>
+              <p className="page-header__note">{t.skills.contact(contactX[locale])}</p>
             </>
           }
         />

@@ -1,11 +1,11 @@
-import { meetcuckooPrivacy, meetcuckooSupport, meetcuckooTerms } from "../docs/meetcuckoo";
-import type { MacApp } from "../types";
+import { meetcuckooPrivacy, meetcuckooPrivacyEn, meetcuckooSupport, meetcuckooSupportEn, meetcuckooTerms } from "../docs/meetcuckoo";
+import type { MacApp, Translatable } from "../types";
 
 /**
  * macOS アプリのデータ。
  * 1 件以上あると /apps/macos/ と詳細ページが生成される。
  */
-export const macApps: MacApp[] = [
+export const macApps: Translatable<MacApp>[] = [
   {
     slug: "meetcuckoo",
     platform: "macos",
@@ -37,5 +37,15 @@ export const macApps: MacApp[] = [
     support: meetcuckooSupport,
     privacy: meetcuckooPrivacy,
     terms: meetcuckooTerms,
+    en: {
+      tagline: "Shows the time left until your next meeting in the menu bar",
+      description:
+        "MeetCuckoo is a macOS menu bar app that helps you never miss an important meeting. The time left until your next meeting is always in the menu bar, so you can check it at a glance.\n\nA notification with a countdown appears between 30 seconds and 5 minutes before a meeting starts. For online meetings on Zoom, Google Meet, Microsoft Teams, and more, you can join with one click from the notification.\n\nChoose which calendars to show from those registered in the Mac Calendar app, including iCloud, Google, and Exchange. You can set how far ahead to look, from the next 1 hour to 48 hours, and meetings in progress are shown separately from upcoming ones.\n\nYour calendar information is processed only on your Mac and is never sent to external servers.",
+      tags: ["Menu bar", "Calendar", "Meetings"],
+      appStoreUrl: "https://apps.apple.com/app/meetcuckoo/id6757332037",
+      minimumOs: "macOS 15.0 or later",
+      support: meetcuckooSupportEn,
+      privacy: meetcuckooPrivacyEn,
+    },
   },
 ];

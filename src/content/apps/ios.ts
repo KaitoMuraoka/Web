@@ -1,13 +1,13 @@
-import { hashdpotatoGuide, hashdpotatoPrivacy, hashdpotatoSupport, hashdpotatoTerms } from "../docs/hashdpotato";
-import { tekuruPrivacy, tekuruSupport, tekuruTerms } from "../docs/tekuru";
-import type { IosApp } from "../types";
+import { hashdpotatoGuide, hashdpotatoGuideEn, hashdpotatoPrivacy, hashdpotatoSupport, hashdpotatoSupportEn, hashdpotatoTerms } from "../docs/hashdpotato";
+import { tekuruPrivacy, tekuruSupport, tekuruSupportEn, tekuruTerms } from "../docs/tekuru";
+import type { IosApp, Translatable } from "../types";
 
 /**
  * iOS アプリのデータ。
  * 事実が分からない項目は推測で埋めず、`TODO(owner):` を付けて残している。
  * アイコンとスクリーンショットは App Store のもの。差し替え方法は README の「画像の差し替え」を参照。
  */
-export const iosApps: IosApp[] = [
+export const iosApps: Translatable<IosApp>[] = [
   {
     slug: "hashdpotato",
     platform: "ios",
@@ -42,6 +42,16 @@ export const iosApps: IosApp[] = [
     privacy: hashdpotatoPrivacy,
     terms: hashdpotatoTerms,
     guide: hashdpotatoGuide,
+    en: {
+      tagline: "A keyboard app that inserts your favorite hashtags with a single tap",
+      description:
+        "HashdPotato is a custom keyboard that lets you insert your favorite hashtags with a single tap. It works in Instagram, X, TikTok, YouTube, Facebook, and any other app: just switch keyboards. No more copying from your notes app, and no more typos.\n\nTap a tag on the keyboard to insert \"#tag \". You can add, delete, and reorder tags in the app, and choose which of your saved tags appear on the keyboard. Pick the social platforms you use during setup, and you'll get suggested hashtags tailored to them.\n\nThe keyboard does not require Full Access, and it never collects or sends what you type.",
+      tags: ["Keyboard", "Hashtags", "Social media"],
+      appStoreUrl: "https://apps.apple.com/app/hashdpotato/id6752958728",
+      // プライバシーポリシーと利用規約は、原文が英語なので本体のものをそのまま使う
+      support: hashdpotatoSupportEn,
+      guide: hashdpotatoGuideEn,
+    },
   },
   {
     slug: "tekuru",
@@ -75,6 +85,22 @@ export const iosApps: IosApp[] = [
     support: tekuruSupport,
     privacy: tekuruPrivacy,
     terms: tekuruTerms,
+    en: {
+      tagline: "Creates walking routes that start where you are and bring you right back",
+      description:
+        "tekuru creates walking routes that start where you are and bring you right back. \"I want to walk 3 more km today.\" \"2,000 more steps.\" \"Just 30 minutes.\" \"I need to close my Move ring.\" Choose a goal like that, and tekuru prepares a loop of just the right length on the map.\n\nSet your goal by distance, steps, time, or Activity rings. tekuru avoids routes that mostly retrace the same streets, so you get a real loop. Not a fan of the route? Tap \"Another Route\" to get a fresh one heading in a different direction.\n\nDuring your walk, tekuru shows the distance and direction to your next turn in large type, and alerts you with voice and haptics just before each turn. Guidance continues with the screen locked, so you can use it while listening to music. Check the distance walked, steps, and elapsed time as you go, and review your results when you finish.\n\nLocation, Health, and motion data is used only on your device and is never sent anywhere.",
+      tags: ["Walking", "Routes", "Health"],
+      // 英語版の App Store に載せているスクリーンショット
+      screenshots: [
+        "/images/apps/tekuru/screenshot-en-1.png",
+        "/images/apps/tekuru/screenshot-en-2.png",
+        "/images/apps/tekuru/screenshot-en-3.png",
+        "/images/apps/tekuru/screenshot-en-4.png",
+      ],
+      appStoreUrl: "https://apps.apple.com/app/tekuru/id6839616863",
+      // プライバシーポリシーは、原文が英語なので本体のものをそのまま使う
+      support: tekuruSupportEn,
+    },
   },
   {
     slug: "osushi-mobile",
@@ -107,5 +133,16 @@ export const iosApps: IosApp[] = [
       { label: "GitHub", url: "https://github.com/ios-osushi/Osushi-iOS", kind: "github" },
     ],
     // コミュニティ（ios-osushi）のアプリなので、support と privacy は設定しない
+    en: {
+      tagline: "Read articles from iOS Osushi, a site that regularly delivers iOS-related news",
+      description:
+        "This is the mobile app version of iOS Osushi. You can read the articles posted on iOS Osushi, and articles you add to your favorites are available offline.\n\nThe app is open source. The source code is published on GitHub, where you can read it and contribute.",
+      tags: ["iOS Osushi", "Articles", "Offline", "Open source"],
+      appStoreUrl: "https://apps.apple.com/app/osushi/id6480398872",
+      links: [
+        { label: "iOS Osushi official site", url: "https://ios-osushi.github.io", kind: "official" },
+        { label: "GitHub", url: "https://github.com/ios-osushi/Osushi-iOS", kind: "github" },
+      ],
+    },
   },
 ];

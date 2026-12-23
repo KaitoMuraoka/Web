@@ -1,16 +1,19 @@
-import { Link, NavLink } from "react-router";
-import { SITE_NAME } from "../site/config";
+import { useMessages } from "../i18n";
 import { navItems } from "../site/categories";
+import { paths } from "../site/paths";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Link, NavLink } from "./LocaleLink";
 
-export function Header() {
+export function Header({ notFound = false }: { notFound?: boolean }) {
+  const t = useMessages();
   return (
     <header className="site-header">
       <div className="site-header__inner container">
-        <Link to="/" className="site-logo">
+        <Link to={paths.home()} className="site-logo">
           <img src="/images/tonfly-72.png" alt="" width={36} height={36} />
-          <span>{SITE_NAME}</span>
+          <span>{t.siteName}</span>
         </Link>
-        <nav aria-label="メイン">
+        <nav aria-label={t.mainNav}>
           <ul className="site-nav">
             {navItems().map((item) => (
               <li key={item.path}>
@@ -19,6 +22,9 @@ export function Header() {
                 </NavLink>
               </li>
             ))}
+            <li>
+              <LanguageSwitcher className="site-nav__link lang-switch" notFound={notFound} />
+            </li>
           </ul>
         </nav>
       </div>

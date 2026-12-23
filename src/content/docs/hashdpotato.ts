@@ -180,3 +180,59 @@ export const hashdpotatoSupport: AppSupport = {
     },
   ],
 };
+
+// ---------- 英語版 ----------
+// プライバシーポリシーと利用規約は原文が英語なので、翻訳は無い。
+
+/** 使い方の英訳。iOS の設定の項目名は、英語の iOS の表記にしている */
+export const hashdpotatoGuideEn: AppGuide = {
+  source: GUIDE_SOURCE,
+  sections: [
+    {
+      heading: "Install the app",
+      body: `1. **Install the app from the App Store**
+2. **Open the app once and complete the initial setup**`,
+    },
+    {
+      heading: "Enable the keyboard",
+      body: `1. **Settings** → **General** → **Keyboard** → **Keyboards**
+2. **Add New Keyboard** → **Select HashdPotato**`,
+    },
+    {
+      heading: "Reorder your keyboards (optional)",
+      body: `1. **Settings** → **General** → **Keyboard** → **Keyboards**
+2. **Tap Edit in the upper right** → **Drag the app name up or down**
+
+💡 Placing the keyboards you use most near the top makes switching easier`,
+    },
+    {
+      heading: "Switch keyboards while typing",
+      body: `**Touch and hold the globe (🌐) key** → **Select HashdPotato**`,
+    },
+    {
+      heading: "Notes",
+      body: `- If the keyboard doesn't appear, please check your settings again
+- Deleting the app also deletes your saved hashtags`,
+    },
+  ],
+};
+
+/** FAQ の英訳 */
+export const hashdpotatoSupportEn: AppSupport = {
+  faq: [
+    {
+      q: "The keyboard doesn't appear",
+      a: `If the keyboard doesn't appear, please check your settings again.
+
+See the [user guide](/apps/hashdpotato/guide/) for the setup steps.`,
+    },
+    {
+      q: "How do I switch to the HashdPotato keyboard while typing?",
+      a: `**Touch and hold the globe (🌐) key** → **Select HashdPotato**`,
+    },
+    {
+      q: "What happens to my saved hashtags if I delete the app?",
+      a: `Deleting the app also deletes your saved hashtags.`,
+    },
+  ],
+};

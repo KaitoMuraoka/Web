@@ -1,11 +1,12 @@
 /**
  * `react-router build` の後に実行する処理。
  *   - sitemap.xml と robots.txt を作品データから生成する
- *   - /404/index.html を Netlify が自動で使う /404.html にコピーする
+ *   - /404/index.html を /404.html に、/en/404/index.html を /en/404.html にコピーする（netlify.toml から参照）
  *   - SPA 用のフォールバック HTML を削除する（全ページをプリレンダリングしているので不要）
  */
 import { copyFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { LOCALES, localizePath } from "../src/i18n/locale";
 import { absoluteUrl } from "../src/site/config";
 import { getSitePages } from "../src/site/pages";
 import { paths } from "../src/site/paths";
@@ -27,9 +28,11 @@ writeFileSync(
 
 writeFileSync(join(OUT_DIR, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl("/sitemap.xml")}\n`);
 
-const notFoundHtml = join(OUT_DIR, paths.notFound(), "index.html");
-if (!existsSync(notFoundHtml)) throw new Error(`${notFoundHtml} がありません`);
-copyFileSync(notFoundHtml, join(OUT_DIR, "404.html"));
+for (const locale of LOCALES) {
+  const notFoundHtml = join(OUT_DIR, localizePath(locale, paths.notFound()), "index.html");
+  if (!existsSync(notFoundHtml)) throw new Error(`${notFoundHtml} がありません`);
+  copyFileSync(notFoundHtml, join(OUT_DIR, localizePath(locale, "/404.html")));
+}
 
 rmSync(join(OUT_DIR, "__spa-fallback.html"), { force: true });
 

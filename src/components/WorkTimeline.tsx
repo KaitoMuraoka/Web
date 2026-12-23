@@ -1,3 +1,4 @@
+import { useMessages } from "../i18n";
 import type { Project, WorkHistoryItem } from "../content/profile";
 import { ChipList } from "./ChipList";
 
@@ -25,13 +26,14 @@ function isMinor(item: WorkHistoryItem): boolean {
 
 /** 「2025.04 — Present」「2024.04 — 2025.03」、開始と終了が同じ月なら「2023.03」 */
 function Period({ start, end }: WorkHistoryItem["period"]) {
+  const t = useMessages();
   const startTime = <time dateTime={start}>{formatMonth(start)}</time>;
   if (start === end) return <p className="timeline__period">{startTime}</p>;
   return (
     <p className="timeline__period">
       {startTime}
       <span aria-hidden="true"> — </span>
-      <span className="visually-hidden">から</span>
+      <span className="visually-hidden">{t.about.periodTo}</span>
       {end === PRESENT ? (
         <span className="timeline__present">{PRESENT}</span>
       ) : (
@@ -53,15 +55,16 @@ function Highlights({ items }: { items?: readonly string[] }) {
 }
 
 function ProjectBlock({ project }: { project: Project }) {
+  const t = useMessages();
   return (
     <li className="timeline__project">
       <h4 className="timeline__project-name">{project.name}</h4>
       <p className="timeline__project-meta">
-        {project.role} ／ {project.team}
+        {t.joinPair(project.role, project.team)}
       </p>
       <p className="timeline__summary">{project.summary}</p>
       <Highlights items={project.highlights} />
-      <ChipList items={project.tags} label={`${project.name} の使用技術`} className="chips--pill" />
+      <ChipList items={project.tags} label={t.about.techUsed(project.name)} className="chips--pill" />
     </li>
   );
 }
@@ -72,6 +75,7 @@ function ProjectBlock({ project }: { project: Project }) {
  * 見出しは h3（職歴）・h4（プロジェクト）。h2 のセクション見出しの中に置く前提。
  */
 export function WorkTimeline({ items }: { items: readonly WorkHistoryItem[] }) {
+  const t = useMessages();
   return (
     <ol className="timeline">
       {sortNewestFirst(items).map((item) => {
@@ -94,9 +98,9 @@ export function WorkTimeline({ items }: { items: readonly WorkHistoryItem[] }) {
                 <h3 className="timeline__title">{item.title}</h3>
                 {item.summary && <p className="timeline__summary">{item.summary}</p>}
                 <Highlights items={item.highlights} />
-                {item.tags && <ChipList items={item.tags} label={`${item.title} の使用技術`} className="chips--pill" />}
+                {item.tags && <ChipList items={item.tags} label={t.about.techUsed(item.title)} className="chips--pill" />}
                 {item.projects && item.projects.length > 0 && (
-                  <ul className="timeline__projects" aria-label={`${item.title} のプロジェクト`}>
+                  <ul className="timeline__projects" aria-label={t.about.projectsOf(item.title)}>
                     {item.projects.map((project) => (
                       <ProjectBlock key={project.name} project={project} />
                     ))}

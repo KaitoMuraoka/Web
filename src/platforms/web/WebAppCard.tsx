@@ -1,3 +1,4 @@
+import { useMessages } from "../../i18n";
 import { ChipList } from "../../components/ChipList";
 import { EntryCard } from "../../components/EntryCard";
 import type { HeadingLevel } from "../../components/Heading";
@@ -8,6 +9,7 @@ import { paths } from "../../site/paths";
 
 /** Web アプリのカード：16:9 のサムネイル、名前、一言説明、主な技術 */
 export function WebAppCard({ app, headingLevel }: { app: WebApp; headingLevel: HeadingLevel }) {
+  const t = useMessages();
   return (
     <EntryCard
       href={paths.app(app.slug)}
@@ -17,7 +19,7 @@ export function WebAppCard({ app, headingLevel }: { app: WebApp; headingLevel: H
       title={app.name}
       badges={<StatusBadge status={app.status} />}
       tagline={app.tagline}
-      meta={<ChipList items={app.techStack.slice(0, 4)} label="主な技術" />}
+      meta={<ChipList items={app.techStack.slice(0, 4)} label={t.app.mainTech} />}
     />
   );
 }

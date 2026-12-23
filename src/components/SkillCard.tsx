@@ -1,3 +1,4 @@
+import { useMessages } from "../i18n";
 import type { Skill } from "../content/types";
 import { ChipList } from "./ChipList";
 import { EntryCard } from "./EntryCard";
@@ -7,6 +8,7 @@ import { StatusBadge } from "./StatusBadge";
 
 /** スキルのカード。詳細ページは無いので、公開先（url）へ直接リンクする */
 export function SkillCard({ skill, headingLevel, withId = false }: { skill: Skill; headingLevel: HeadingLevel; withId?: boolean }) {
+  const t = useMessages();
   return (
     <EntryCard
       id={withId ? skill.slug : undefined}
@@ -25,7 +27,7 @@ export function SkillCard({ skill, headingLevel, withId = false }: { skill: Skil
       title={skill.name}
       badges={<StatusBadge status={skill.status} />}
       tagline={skill.tagline}
-      meta={<ChipList items={skill.targets} label="対応ツール" />}
+      meta={<ChipList items={skill.targets} label={t.skills.targets} />}
     />
   );
 }
