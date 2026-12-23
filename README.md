@@ -13,6 +13,7 @@
 - [ローカルでの開発](#ローカルでの開発)
 - [ディレクトリ構成](#ディレクトリ構成)
 - [URL の一覧](#url-の一覧)
+- [多言語対応（日本語・英語）](#多言語対応日本語英語)
 - [アプリを追加する](#アプリを追加する)
 - [スキルを追加する](#スキルを追加する)
 - [職歴を追加する](#職歴を追加する)
@@ -71,6 +72,9 @@ src/
     privacy.ts          共通のプライバシーポリシー（下書き）
     support.ts          サポートフォームの項目（お問い合わせの種類・hidden 項目・フォーム名）
     catalog.ts          並び替え・検索などのヘルパー
+  i18n/
+    locale.ts           対応言語と URL の対応（日本語は接頭辞なし、英語は /en）
+    ja.tsx, en.tsx      画面の文言（ボタン・見出し・フォームなど）
   platforms/
     registry.tsx        アプリのプラットフォームのレジストリ（appPlatforms）
     ios/, macos/, web/  プラットフォームごとのカードと詳細ページ
@@ -113,11 +117,23 @@ netlify.toml            Netlify の設定
 
 **一度公開した URL は変えないでください。** アプリのサポート URL・プライバシーポリシー URL・使用許諾契約（EULA）は App Store Connect に登録するためです。アプリの URL にプラットフォーム名（ios / macos / web）を含めないのも、後から別のプラットフォームで出したときに URL が変わらないようにするためです。
 
+## 多言語対応（日本語・英語）
+
+すべてのページを日本語と英語で出力します。日本語の URL は上の表のとおりで、英語は同じパスの前に `/en` が付きます（例: `/apps/tekuru/` → `/en/apps/tekuru/`）。言語はヘッダーとフッターのリンクで切り替えます。ブラウザの言語による自動リダイレクトはしません。
+
+- **画面の文言**は `src/i18n/ja.tsx` と `en.tsx` にあります。片方だけに項目を足すとコンパイルエラーになります。
+- **アプリとスキルのデータ**は、本体を日本語で書き、各項目の `en` に英語を書きます。日付・アイコンなど、`en` に書かなかった項目は本体の値を使います。英語版に日本語が残っているとビルドが失敗します。
+- **自己紹介・職歴**（`src/content/profile.ts`）と**共通のプライバシーポリシー**（`src/content/privacy.ts`）は、日本語と英語を並べて書いています。片方を変えたら、もう片方も合わせてください。
+- 日本語の文書を翻訳したプライバシーポリシーには `isTranslation: true` を付けます。翻訳であることと原文へのリンクがページの冒頭に出ます。
+- **サイト内リンク**には `react-router` の `Link` ではなく `src/components/LocaleLink.tsx` の `Link` を使います。`paths` のパスをそのまま渡せば、表示中の言語の URL になります。
+- 英語版のサポートフォームは、日本語版と同じ Netlify のフォーム（`support-{slug}`）に届きます。お問い合わせの種類は、どちらの言語でも日本語の値で送信されます。
+
 ## アプリを追加する
 
 1. **データファイルに 1 件追加する**
    iOS アプリは `src/content/apps/ios.ts`、macOS アプリは `src/content/apps/macos.ts`、Web アプリは `src/content/apps/web.ts` に追加します。項目の意味は `src/content/types.ts` のコメントを参照してください。
    - `slug` は URL になります（小文字英数字とハイフン）。Apps の中で一意にし、`ios`・`macos`・`web` などプラットフォーム一覧のパスは使えません（ビルドが失敗します）。
+   - `en` に英語の `tagline`・`description`・`tags` などを書きます（[多言語対応](#多言語対応日本語英語)）。
    - 並び順は `order`（小さい順）→ `publishedAt`（新しい順）です。
    - iOS アプリで、コミュニティなど外部のアプリは `distribution: "external"` と `externalUrl` を設定します（詳細ページで公式サイトへ誘導します）。
 2. **アイコン・サムネイル・スクリーンショットを置く**（[画像の差し替え](#画像の差し替え)）
@@ -138,7 +154,7 @@ netlify.toml            Netlify の設定
 
 ## スキルを追加する
 
-1. `src/content/skills.ts` に 1 件追加します。公開先の `url`（GitHub リポジトリなど）は必須です。`targets` には対応するエージェントやツール（例: `["Claude", "Claude Code"]`）を書きます。
+1. `src/content/skills.ts` に 1 件追加します。公開先の `url`（GitHub リポジトリなど）は必須です。`targets` には対応するエージェントやツール（例: `["Claude", "Claude Code"]`）を書きます。`en` には英語の `tagline` と `tags` を書きます。
 2. アイコン（`icon`）を使う場合は `public/images/skills/{slug}/` などに置きます。アイコンは任意で、無ければ名前の頭文字を表示します。
 3. デプロイします。
 
@@ -146,7 +162,7 @@ netlify.toml            Netlify の設定
 
 ## 職歴を追加する
 
-`src/content/profile.ts` の `workHistory` に 1 件追加します。About ページの Work History（タイムライン）に自動で表示されます。
+`src/content/profile.ts` の `workHistoryJa` と `workHistoryEn` に 1 件ずつ追加します。About ページの Work History（タイムライン）に自動で表示されます。
 
 - `period` は `"YYYY-MM"` の形で書きます。現職は `end` を `"Present"` にすると、点の色と「Present」の表示で強調されます。開始と終了が同じ月なら、期間は 1 つだけ表示します。
 - 並び順は開始月の新しい順に自動で決まるので、配列の順番は問いません。
@@ -162,9 +178,9 @@ netlify.toml            Netlify の設定
 | アプリアイコン（iOS） | `public/images/apps/{slug}/icon.png` | 512×512 の正方形（角丸はサイト側で付けるので、角丸なしの画像） |
 | アプリアイコン（macOS） | `public/images/apps/{slug}/icon.png` | 512×512 の PNG。macOS のアイコンは形と影を含むので、透過 PNG をそのまま置く（サイト側では角丸を付けない） |
 | サムネイル（詳細ページ・OGP 画像） | `public/images/apps/{slug}/thumbnail.png` | 1200×675（16:9）。OGP に使うので PNG か JPEG |
-| スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | iOS は縦長の端末スクリーンショット、macOS は横長（16:10）の画面（何枚でも可。データの `screenshots` に並べる） |
-| サイト既定の OGP 画像 | `public/images/og-default.png` | 1200×630 |
-| App Store バッジ | `public/badges/app-store-ja.svg`、`public/badges/mac-app-store-ja.svg` | Apple 公式バッジ（日本語版・黒）を改変せずに置いている。差し替えて縦横比が変わる場合は `src/components/AppStoreBadge.tsx` の width / height を合わせる |
+| スクリーンショット | `public/images/apps/{slug}/screenshot-{n}.png` | iOS は縦長の端末スクリーンショット、macOS は横長（16:10）の画面（何枚でも可。データの `screenshots` に並べる）。英語版で変えるときは `screenshot-en-{n}.png` を置き、`en.screenshots` に並べる |
+| サイト既定の OGP 画像 | `public/images/og-default.png`、英語版は `og-default-en.png` | 1200×630 |
+| App Store バッジ | `public/badges/app-store-{ja,en}.svg`、`public/badges/mac-app-store-{ja,en}.svg` | Apple 公式バッジ（黒）を改変せずに置いている。差し替えて縦横比が変わる場合は `src/components/AppStoreBadge.tsx` の width / height を合わせる |
 | ロゴ・アバター | `public/images/tonfly.png` | 既存のとんぼの画像 |
 
 ## アプリのプラットフォームを追加する
@@ -186,10 +202,10 @@ macOS は `src/platforms/macos/` に実装済みです。同じ手順で別の�
    macos: {
      label: "macOS",
      listPath: "macos",       // /apps/macos/。アプリの slug には使えなくなる
-     listTitle: "macOS アプリ",
+     listTitle: { ja: "macOS アプリ", en: "macOS Apps" },
      Card: MacAppCard,
      Detail: MacAppDetail,
-     structuredData: (app, pageUrl) => ({ ... }),
+     structuredData: (app, pageUrl, locale) => ({ ... }),
    },
    ```
 3. **カードと詳細のコンポーネントを作る**（`src/platforms/macos/`）

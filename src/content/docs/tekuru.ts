@@ -106,3 +106,23 @@ export const tekuruSupport: AppSupport = {
     },
   ],
 };
+
+/** FAQ の英訳（プライバシーポリシーは原文が英語なので、翻訳は無い） */
+export const tekuruSupportEn: AppSupport = {
+  faq: [
+    {
+      q: "Is my location or Health data sent anywhere?",
+      a: `Location, Health, and motion data is used only on your device and is never sent anywhere.
+
+However, when a route is created, the locations of the starting point and waypoints are sent to Apple's map service (MapKit). For details, see the [Privacy Policy](/apps/tekuru/privacy/).`,
+    },
+    {
+      q: "Does guidance continue when the screen is locked?",
+      a: `Yes. Guidance continues with the screen locked, so you can use it while listening to music.`,
+    },
+    {
+      q: "How do I revoke access to Location or Health?",
+      a: `You can revoke access to Location, Health, and Motion & Fitness at any time in the iPhone Settings app. Deleting the app also removes all settings stored on your device.`,
+    },
+  ],
+};

@@ -1,5 +1,6 @@
+import { useLocale, useMessages } from "../i18n";
 import type { ReactNode } from "react";
-import { profile } from "../content/profile";
+import { profile as profiles } from "../content/profile";
 import { SocialLinks } from "./SocialLinks";
 
 /**
@@ -16,13 +17,15 @@ export function ProfileIntro({
   lazyAvatar?: boolean;
   children?: ReactNode;
 }) {
+  const t = useMessages();
+  const profile = profiles[useLocale()];
   const Tag = headingLevel === 1 ? "h1" : headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="profile">
       <div className="profile__img">
         <img
           src={profile.avatar}
-          alt={`${profile.name} のアバター（とんぼのイラスト）`}
+          alt={t.about.avatarAlt(profile.name)}
           width={200}
           height={200}
           loading={lazyAvatar ? "lazy" : undefined}

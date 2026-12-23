@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import { Link } from "react-router";
 import { type Block, type Inline, parseMarkdown } from "../site/markdown";
 import { ExternalLink } from "./ExternalLink";
+import { Link } from "./LocaleLink";
 
 /** 文書の本文（Markdown）を表示する。書ける記法は src/site/markdown.ts を参照 */
 export function Markdown({ source }: { source: string }) {

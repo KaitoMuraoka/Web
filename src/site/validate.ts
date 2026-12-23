@@ -1,6 +1,6 @@
 import { allApps } from "../content/apps";
 import { skills } from "../content/skills";
-import type { App, DocSection, Skill } from "../content/types";
+import type { App, DocSection, Skill, Translatable } from "../content/types";
 import { appPlatforms, platformKeys } from "../platforms/registry";
 
 /**
@@ -18,8 +18,8 @@ export function reservedAppSlugs(): string[] {
 }
 
 export function findContentErrors(
-  apps: readonly App[] = allApps,
-  skillList: readonly Skill[] = skills,
+  apps: readonly Translatable<App>[] = allApps,
+  skillList: readonly Translatable<Skill>[] = skills,
 ): string[] {
   const errors: string[] = [];
   const reserved = reservedAppSlugs();
@@ -42,9 +42,9 @@ export function findContentErrors(
     if (reserved.includes(app.slug)) {
       errors.push(`${where}: slug "${app.slug}" は予約語です（/apps/${app.slug}/ はプラットフォーム別の一覧に使われています）`);
     }
-    errors.push(...entryErrors(where, app));
+    errors.push(...entryErrors(where, app), ...translationErrors(where, app));
     if (!COLOR_PATTERN.test(app.themeColor)) errors.push(`${where}: themeColor は #rrggbb 形式にしてください`);
-    errors.push(...documentErrors(where, app));
+    errors.push(...documentErrors(where, app), ...documentErrors(`${where} (en)`, { ...app, ...app.en } as App));
     if (app.platform === "ios") {
       if (app.distribution === "external" && (app.support || app.privacy || app.terms || app.guide)) {
         errors.push(`${where}: distribution が "external" のアプリには support・privacy・terms・guide を設定しないでください（サポートは外部の公式サイトが行うため）`);
@@ -72,7 +72,7 @@ export function findContentErrors(
   }
   for (const skill of skillList) {
     const where = `skills/${skill.slug}`;
-    errors.push(...entryErrors(where, skill));
+    errors.push(...entryErrors(where, skill), ...translationErrors(where, skill));
     if (!isHttpUrl(skill.url)) errors.push(`${where}: url（公開先）は必須です。http(s) の URL を指定してください`);
   }
 
@@ -100,6 +100,23 @@ function entryErrors(
   for (const link of entry.links) {
     if (!isHttpUrl(link.url)) errors.push(`${where}: リンク "${link.url}" が正しくありません`);
   }
+  return errors;
+}
+
+/** ひらがな・カタカナ・漢字・全角のかっこや句読点 */
+const JAPANESE_PATTERN = /[\u3000-\u30ff\u4e00-\u9fff\uff01-\uff60]/;
+
+/** 英語版に出るデータに日本語が残っていないか（en に書き忘れた項目は本体の日本語が使われるので、ここで見つかる） */
+function translationErrors(where: string, { en, ...entry }: Translatable<App> | Translatable<Skill>): string[] {
+  const errors: string[] = [];
+  const walk = (key: string, value: unknown): void => {
+    if (typeof value === "string") {
+      if (JAPANESE_PATTERN.test(value)) errors.push(`${where}: ${key} の英語（en）がないか、日本語が残っています: ${value.slice(0, 30)}`);
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) walk(`${key}.${k}`, v);
+    }
+  };
+  for (const [key, value] of Object.entries({ ...entry, ...en })) walk(key, value);
   return errors;
 }
 

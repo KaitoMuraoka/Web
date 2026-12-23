@@ -4,6 +4,7 @@ import type { Route } from "./+types/root";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { NotFound } from "./components/NotFound";
+import { useLocale, useMessages } from "./i18n";
 import "@fontsource/montserrat/latin-500.css";
 import "@fontsource/montserrat/latin-600.css";
 import "@fontsource/montserrat/latin-700.css";
@@ -14,18 +15,20 @@ export const links: Route.LinksFunction = () => [
   { rel: "apple-touch-icon", href: "/images/apple-touch-icon.png" },
 ];
 
-/** 404 ページのルート ID（routes.ts の route("*", "routes/not-found.tsx")） */
+/** 404 ページのルート ID（routes.ts の page("*", "not-found")）。英語版は先頭に "en/" が付く */
 const NOT_FOUND_ROUTE_ID = "routes/not-found";
 
 export function Layout({ children }: { children: ReactNode }) {
+  const t = useMessages();
+  const locale = useLocale();
   // 404.html は Netlify が「存在しないすべての URL」で返すため、どの URL でも同じ表示になるよう
   // JavaScript を含めない純粋な静的 HTML として出力する（別の URL でハイドレーションすると不一致が起きるため）。
   // ブラウザ内での画面遷移で 404 を表示する場合は、これまでどおりスクリプトを残す。
   const isPrerender = typeof document === "undefined";
-  const isNotFoundPage = useMatches().some((m) => m.id === NOT_FOUND_ROUTE_ID);
+  const isNotFoundPage = useMatches().some((m) => m.id.endsWith(NOT_FOUND_ROUTE_ID));
   const withScripts = !(isPrerender && isNotFoundPage);
   return (
-    <html lang="ja">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,13 +40,13 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <a className="skip-link" href="#main">
-          本文へ移動
+          {t.skipToContent}
         </a>
-        <Header />
+        <Header notFound={isNotFoundPage} />
         <main id="main" className="site-main">
           {children}
         </main>
-        <Footer />
+        <Footer notFound={isNotFoundPage} />
         {withScripts && (
           <>
             <ScrollRestoration />
@@ -60,11 +63,12 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const t = useMessages();
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />;
   return (
     <div className="container page">
-      <h1>エラーが発生しました</h1>
-      <p>ページを表示できませんでした。時間をおいて再度お試しください。</p>
+      <h1>{t.error.title}</h1>
+      <p>{t.error.body}</p>
     </div>
   );
 }

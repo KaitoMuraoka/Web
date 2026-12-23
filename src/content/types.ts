@@ -62,6 +62,8 @@ export type AppPrivacy = {
   lastUpdated: string;
   /** 移行元の URL（PR とコメントでの確認用。画面には出さない） */
   source?: string;
+  /** 日本語の原文を翻訳したもの。冒頭に、翻訳であることと原文へのリンクを出す */
+  isTranslation?: boolean;
 };
 
 /**
@@ -162,4 +164,36 @@ export type Skill = Omit<EntryBase, "description" | "themeColor" | "thumbnail"> 
   license?: string;
   /** 任意のアイコン（public/ 以下のパス）。無ければ名前の頭文字のモノグラムを表示する */
   icon?: string;
+};
+
+// ---------- 翻訳 ----------
+
+/** 言語で変わる項目。ここに無い項目（日付・アイコン・色など）は全言語で共通 */
+type TranslatedKeys =
+  | "name"
+  | "tagline"
+  | "description"
+  | "tags"
+  | "links"
+  | "techStack"
+  | "screenshots"
+  | "support"
+  | "privacy"
+  | "terms"
+  | "guide"
+  | "appStoreUrl"
+  | "minimumOs";
+
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type PropOf<T, K extends PropertyKey> = T extends unknown ? (K extends keyof T ? T[K] : never) : never;
+
+/**
+ * 作品データ＋英語の翻訳。本体は日本語で書き、en に英語を書く。
+ * tagline・description・tags は必ず翻訳する。それ以外は、省略すると本体の値をそのまま使う。
+ * 翻訳漏れ（英語のデータに日本語が残っている）は src/site/validate.ts が検出してビルドを失敗させる。
+ */
+export type Translatable<T> = T & {
+  en: Partial<{ [K in Extract<TranslatedKeys, KeysOfUnion<T>>]: PropOf<T, K> }> & {
+    [K in Extract<"tagline" | "description" | "tags", KeysOfUnion<T>>]: PropOf<T, K>;
+  };
 };

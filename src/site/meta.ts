@@ -1,24 +1,28 @@
 import type { MetaDescriptor } from "react-router";
-import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "./config";
+import { messages } from "../i18n";
+import { DEFAULT_LOCALE, localeInfo, LOCALES, localizePath, type Locale } from "../i18n/locale";
+import { absoluteUrl, DEFAULT_OG_IMAGE } from "./config";
 
 /**
- * ページごとの <title>、meta description、canonical、OGP を作る。
+ * ページごとの <title>、meta description、canonical、hreflang、OGP を作る。
  * URL はすべて SITE_URL（src/site/config.ts）から作られる。
  */
 export function pageMeta({
+  locale,
   title,
-  description = SITE_DESCRIPTION,
+  description = messages[locale].siteDescription,
   path,
-  image = DEFAULT_OG_IMAGE,
+  image = DEFAULT_OG_IMAGE[locale],
   type = "website",
   noindex = false,
   jsonLd,
   extra = [],
 }: {
+  locale: Locale;
   /** ページ名。undefined ならトップページ用のタイトルにする */
   title?: string;
   description?: string;
-  /** canonical にするパス（末尾スラッシュあり）。省略すると canonical と og:url を出さない（404 ページ用） */
+  /** canonical にするパス（src/site/paths.ts のもの。言語の接頭辞なし・末尾スラッシュあり）。省略すると canonical と og:url を出さない（404 ページ用） */
   path?: string;
   image?: string;
   type?: "website" | "article";
@@ -26,15 +30,24 @@ export function pageMeta({
   jsonLd?: Record<string, unknown>;
   extra?: MetaDescriptor[];
 }): MetaDescriptor[] {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — ${SITE_TAGLINE}`;
-  const url = path === undefined ? undefined : absoluteUrl(path);
+  const { siteName, siteTaglinePhrases } = messages[locale];
+  const fullTitle = title ? `${title} | ${siteName}` : `${siteName} — ${siteTaglinePhrases.join("")}`;
+  const urlOf = (l: Locale) => absoluteUrl(localizePath(l, path ?? "/"));
+  const url = path === undefined ? undefined : urlOf(locale);
+  // 検索結果に載せるページだけ、ほかの言語版があることを伝える
+  const alternates =
+    path === undefined || noindex
+      ? []
+      : [...LOCALES.map((l) => ({ hrefLang: l as string, href: urlOf(l) })), { hrefLang: "x-default", href: urlOf(DEFAULT_LOCALE) }];
   return [
     { title: fullTitle },
     { name: "description", content: description },
     ...(url ? [{ tagName: "link", rel: "canonical", href: url }] : []),
-    { property: "og:site_name", content: SITE_NAME },
+    ...alternates.map((alt) => ({ tagName: "link" as const, rel: "alternate", ...alt })),
+    { property: "og:site_name", content: siteName },
     { property: "og:type", content: type },
-    { property: "og:locale", content: "ja_JP" },
+    { property: "og:locale", content: localeInfo[locale].ogLocale },
+    ...LOCALES.filter((l) => l !== locale).map((l) => ({ property: "og:locale:alternate", content: localeInfo[l].ogLocale })),
     { property: "og:title", content: title ?? fullTitle },
     { property: "og:description", content: description },
     { property: "og:image", content: absoluteUrl(image) },
@@ -46,10 +59,12 @@ export function pageMeta({
   ];
 }
 
-export function notFoundMeta(): MetaDescriptor[] {
+export function notFoundMeta(locale: Locale): MetaDescriptor[] {
+  const { title, description } = messages[locale].notFound;
   return pageMeta({
-    title: "ページが見つかりません",
-    description: "お探しのページは見つかりませんでした。",
+    locale,
+    title,
+    description,
     noindex: true,
   });
 }

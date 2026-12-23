@@ -1,4 +1,4 @@
-import type { Skill } from "./types";
+import type { Skill, Translatable } from "./types";
 
 /**
  * AI エージェント用スキルのデータ。
@@ -6,7 +6,7 @@ import type { Skill } from "./types";
  * 0 件のあいだは /skills/ を生成せず、トップとナビゲーションにも表示しない。
  * 公開日は確認できていないので、publishedAt は記入していない。
  */
-export const skills: Skill[] = [
+export const skills: Translatable<Skill>[] = [
   {
     slug: "skimmable-replies",
     name: "skimmable-replies",
@@ -18,6 +18,10 @@ export const skills: Skill[] = [
     url: "https://github.com/KaitoMuraoka/skimmable-replies",
     targets: ["Claude Code"],
     license: "MIT",
+    en: {
+      tagline: "A Claude Code plugin that makes Claude's replies easy to skim, with the conclusion first",
+      tags: ["Claude Code", "Plugin", "Hooks"],
+    },
   },
   {
     slug: "nihongo-de-ok",
@@ -30,6 +34,11 @@ export const skills: Skill[] = [
     url: "https://github.com/KaitoMuraoka/nihongo-de-ok",
     targets: ["Claude Code"],
     license: "MIT",
+    en: {
+      name: "nihongo-de-ok",
+      tagline: "A plugin that makes Claude Code rewrite its reply in Japanese when it answers in another language",
+      tags: ["Claude Code", "Plugin", "Hooks", "Japanese"],
+    },
   },
   {
     slug: "implement-issue",
@@ -42,6 +51,10 @@ export const skills: Skill[] = [
     url: "https://github.com/KaitoMuraoka/implement-issue",
     targets: ["Agent Skills", "Claude Code"],
     license: "MIT",
+    en: {
+      tagline: "An Agent Skill that takes a GitHub Issue from implementation through simulator checks, review, and commit",
+      tags: ["Agent Skills", "GitHub", "iOS", "Android"],
+    },
   },
   {
     slug: "pr-body-sync",
@@ -54,6 +67,10 @@ export const skills: Skill[] = [
     url: "https://github.com/KaitoMuraoka/pr-body-sync",
     targets: ["Agent Skills", "Claude Code"],
     license: "MIT",
+    en: {
+      tagline: "An Agent Skill that updates an outdated PR description to match the changes on the branch",
+      tags: ["Agent Skills", "GitHub", "Pull Request"],
+    },
   },
   {
     slug: "guided-implementation",
@@ -66,5 +83,9 @@ export const skills: Skill[] = [
     url: "https://github.com/KaitoMuraoka/guided-implementation",
     targets: ["Agent Skills", "Claude Code"],
     license: "MIT",
+    en: {
+      tagline: "An Agent Skill for working in unfamiliar territory: read and understand the code while implementing one commit at a time",
+      tags: ["Agent Skills", "GitHub", "Issue"],
+    },
   },
 ];
