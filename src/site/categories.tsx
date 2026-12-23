@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
-import { apps, skills } from "../content/catalog";
+import { allApps } from "../content/apps";
+import { skills } from "../content/skills";
 import { AppsSection } from "../components/home/AppsSection";
 import { SkillsSection } from "../components/home/SkillsSection";
 import { paths } from "./paths";
@@ -19,7 +20,7 @@ export type Category = {
 };
 
 export const categories: Category[] = [
-  { key: "apps", label: "Apps", path: paths.apps(), count: () => apps.length, HomeSection: AppsSection },
+  { key: "apps", label: "Apps", path: paths.apps(), count: () => allApps.length, HomeSection: AppsSection },
   { key: "skills", label: "Skills", path: paths.skills(), count: () => skills.length, HomeSection: SkillsSection },
 ];
 

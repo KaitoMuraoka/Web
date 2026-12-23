@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useMessages } from "../i18n";
 import type { App, DocSection } from "../content/types";
 import { paths } from "../site/paths";
+import { Link } from "./LocaleLink";
 import { Markdown } from "./Markdown";
+import { TranslationNotice } from "./TranslationNotice";
 
 /**
  * プライバシーポリシー・利用規約・使い方の文書ページ。
@@ -18,6 +20,7 @@ export function LegalDocument({
   intro,
   sections,
   footnote,
+  originalPath,
   children,
 }: {
   app: App;
@@ -27,9 +30,12 @@ export function LegalDocument({
   intro?: string;
   sections?: DocSection[];
   footnote?: string;
+  /** 翻訳した文書のとき、原文（日本語版）のパス */
+  originalPath?: string;
   /** sections の代わり（または後ろ）に出す本文 */
   children?: ReactNode;
 }) {
+  const t = useMessages();
   return (
     <article className="container page page--narrow doc">
       <header className="doc__header">
@@ -41,17 +47,17 @@ export function LegalDocument({
           <dl className="doc__dates">
             {establishedAt && (
               <div>
-                <dt>制定日</dt>
+                <dt>{t.established}</dt>
                 <dd>
-                  <time dateTime={establishedAt}>{formatDate(establishedAt)}</time>
+                  <time dateTime={establishedAt}>{t.formatDate(establishedAt)}</time>
                 </dd>
               </div>
             )}
             {lastUpdated && (
               <div>
-                <dt>最終更新日</dt>
+                <dt>{t.lastUpdated}</dt>
                 <dd>
-                  <time dateTime={lastUpdated}>{formatDate(lastUpdated)}</time>
+                  <time dateTime={lastUpdated}>{t.formatDate(lastUpdated)}</time>
                 </dd>
               </div>
             )}
@@ -59,6 +65,7 @@ export function LegalDocument({
         )}
       </header>
 
+      {originalPath && <TranslationNotice originalPath={originalPath} />}
       {intro && (
         <div className="doc__intro">
           <Markdown source={intro} />
@@ -78,24 +85,9 @@ export function LegalDocument({
       )}
 
       <footer className="doc__footer">
-        <h2>お問い合わせ先</h2>
-        {app.support ? (
-          <p>
-            {app.name} についてのお問い合わせは、<Link to={paths.appSupport(app.slug)}>{app.name} のサポートページ</Link>
-            のお問い合わせフォームからお送りください。
-          </p>
-        ) : (
-          <p>
-            お問い合わせは、<Link to={paths.app(app.slug)}>{app.name} のページ</Link>に記載の連絡先からお送りください。
-          </p>
-        )}
+        <h2>{t.doc.contactTitle}</h2>
+        <p>{app.support ? t.doc.contactSupport(app) : t.doc.contactApp(app)}</p>
       </footer>
     </article>
   );
-}
-
-/** "2026-12-20" → "2026年12月20日" */
-export function formatDate(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${y}年${m}月${d}日`;
 }

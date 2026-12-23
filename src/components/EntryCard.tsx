@@ -1,7 +1,8 @@
+import { useMessages } from "../i18n";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import { Heading, type HeadingLevel } from "./Heading";
 import { Icon } from "./Icon";
+import { Link } from "./LocaleLink";
 
 /**
  * すべてのカード（iOS アプリ・Web アプリ・スキル）の共通の枠。
@@ -30,6 +31,7 @@ export function EntryCard({
   meta?: ReactNode;
   headingLevel: HeadingLevel;
 }) {
+  const t = useMessages();
   const body = (
     <>
       {media && <div className="card__media">{media}</div>}
@@ -40,7 +42,7 @@ export function EntryCard({
           {external && (
             <>
               <Icon name="external" className="icon--external" />
-              <span className="visually-hidden">（外部サイト）</span>
+              <span className="visually-hidden">{t.externalSite}</span>
             </>
           )}
         </Heading>

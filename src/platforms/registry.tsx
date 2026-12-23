@@ -1,5 +1,7 @@
 import type { App, AppPlatform } from "../content/types";
 import { profile } from "../content/profile";
+import { messages } from "../i18n";
+import type { Locale } from "../i18n/locale";
 import { absoluteUrl } from "../site/config";
 import { IosAppCard } from "./ios/IosAppCard";
 import { IosAppDetail } from "./ios/IosAppDetail";
@@ -23,47 +25,47 @@ export const appPlatforms = {
   ios: {
     label: "iOS",
     listPath: "ios",
-    listTitle: "iOS アプリ",
+    listTitle: { ja: "iOS アプリ", en: "iOS Apps" },
     Card: IosAppCard,
     Detail: IosAppDetail,
     extraMeta: (app) => (app.appStoreId ? [{ name: "apple-itunes-app", content: `app-id=${app.appStoreId}` }] : []),
-    structuredData: (app, pageUrl) => ({
+    structuredData: (app, pageUrl, locale) => ({
       ...baseStructuredData(app, pageUrl),
       "@type": "MobileApplication",
       operatingSystem: "iOS",
       ...(app.appStoreUrl ? { installUrl: app.appStoreUrl, downloadUrl: app.appStoreUrl } : {}),
       // コミュニティのアプリ（external）は作者を名乗らない
-      ...(app.distribution === "own" ? { author: author() } : {}),
+      ...(app.distribution === "own" ? { author: author(locale) } : {}),
     }),
   },
   macos: {
     label: "macOS",
     listPath: "macos",
-    listTitle: "macOS アプリ",
+    listTitle: { ja: "macOS アプリ", en: "macOS Apps" },
     Card: MacAppCard,
     Detail: MacAppDetail,
-    structuredData: (app, pageUrl) => ({
+    structuredData: (app, pageUrl, locale) => ({
       ...baseStructuredData(app, pageUrl),
       "@type": "SoftwareApplication",
       applicationCategory: "DesktopApplication",
       operatingSystem: "macOS",
       ...(app.appStoreUrl ? { installUrl: app.appStoreUrl, downloadUrl: app.appStoreUrl } : {}),
-      author: author(),
+      author: author(locale),
     }),
   },
   web: {
     label: "Web",
     listPath: "web",
-    listTitle: "Web アプリ",
+    listTitle: { ja: "Web アプリ", en: "Web Apps" },
     Card: WebAppCard,
     Detail: WebAppDetail,
-    structuredData: (app, pageUrl) => ({
+    structuredData: (app, pageUrl, locale) => ({
       ...baseStructuredData(app, pageUrl),
       "@type": "WebApplication",
       operatingSystem: "Web",
       browserRequirements: "Requires JavaScript",
       ...(app.url ? { url: app.url } : {}),
-      author: author(),
+      author: author(locale),
     }),
   },
 } satisfies { [P in AppPlatform]: PlatformDefinition<P> };
@@ -96,6 +98,7 @@ function baseStructuredData(app: App, pageUrl: string) {
   };
 }
 
-function author() {
-  return { "@type": "Person", name: `${profile.name}（${profile.fullName}）` };
+function author(locale: Locale) {
+  const { name, fullName } = profile[locale];
+  return { "@type": "Person", name: messages[locale].withNote(name, fullName) };
 }

@@ -63,3 +63,51 @@ export const meetcuckooSupport: AppSupport = {
     },
   ],
 };
+
+// ---------- 英語版 ----------
+
+/**
+ * プライバシーポリシーの英訳。原文（meetcuckooPrivacy）を変えたら、こちらも合わせる。
+ * TODO(owner): 要確認。法的な文面の翻訳なので、原文と意味が合っているか確認する。
+ */
+export const meetcuckooPrivacyEn: AppPrivacy = {
+  isTranslation: true,
+  source: meetcuckooPrivacy.source,
+  lastUpdated: meetcuckooPrivacy.lastUpdated,
+  sections: [
+    {
+      heading: "Introduction",
+      body: `MeetCuckoo ("we") is an app that helps you manage your meetings. This policy explains how your data is handled.`,
+    },
+    {
+      heading: "Calendar access",
+      body: `MeetCuckoo requires access to your Mac's calendars in order to display your scheduled meetings. This data is processed locally on your Mac and is **never** sent to our servers.`,
+    },
+    {
+      heading: "Data storage",
+      body: `We do not store your calendar events or personal information on external servers.`,
+    },
+    {
+      heading: "Questions",
+      body: `If you have any questions, please contact our support team.`,
+    },
+  ],
+};
+
+/** FAQ の英訳 */
+export const meetcuckooSupportEn: AppSupport = {
+  faq: [
+    {
+      q: "How do I get started?",
+      a: `MeetCuckoo is available on macOS. After you install it from the App Store, it syncs with your calendars and shows your next meeting.`,
+    },
+    {
+      q: "Which calendars can I show?",
+      a: `You can choose any of the calendars registered in the Mac Calendar app, including iCloud, Google, and Exchange.`,
+    },
+    {
+      q: "Is my calendar information sent anywhere?",
+      a: `Your calendar information is processed only on your Mac and is never sent to external servers.`,
+    },
+  ],
+};

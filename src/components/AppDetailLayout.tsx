@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useLocale, useMessages } from "../i18n";
+import type { Messages } from "../i18n/ja";
 import type { App, LinkKind } from "../content/types";
 import type { PlatformInfo } from "../platforms/types";
 import { accentStyle } from "../site/color";
@@ -7,14 +8,8 @@ import { paths } from "../site/paths";
 import { ChipList } from "./ChipList";
 import { ExternalLink } from "./ExternalLink";
 import { Icon, type IconName } from "./Icon";
+import { Link } from "./LocaleLink";
 import { Screenshots } from "./Screenshots";
-
-const statusText: Record<App["status"], string> = {
-  active: "公開中",
-  beta: "ベータ版",
-  "in-development": "開発中",
-  archived: "公開終了",
-};
 
 const linkIcons: Record<LinkKind, IconName> = {
   github: "github",
@@ -24,12 +19,12 @@ const linkIcons: Record<LinkKind, IconName> = {
 };
 
 /** 詳細ページの「サポート」欄のリンク。ページを生成しているものだけを返す */
-export function appSupportLinks(app: App): { label: string; to: string }[] {
+export function appSupportLinks(app: App, t: Messages): { label: string; to: string }[] {
   return [
-    ...(app.support ? [{ label: "お問い合わせ", to: paths.appSupport(app.slug) }] : []),
-    ...(app.privacy ? [{ label: "プライバシーポリシー", to: paths.appPrivacy(app.slug) }] : []),
-    ...(app.terms ? [{ label: "利用規約", to: paths.appTerms(app.slug) }] : []),
-    ...(app.guide ? [{ label: "使い方", to: paths.appGuide(app.slug) }] : []),
+    ...(app.support ? [{ label: t.contact, to: paths.appSupport(app.slug) }] : []),
+    ...(app.privacy ? [{ label: t.privacyPolicy, to: paths.appPrivacy(app.slug) }] : []),
+    ...(app.terms ? [{ label: t.terms, to: paths.appTerms(app.slug) }] : []),
+    ...(app.guide ? [{ label: t.guide, to: paths.appGuide(app.slug) }] : []),
   ];
 }
 
@@ -53,14 +48,16 @@ export function AppDetailLayout({
   facts?: { label: string; value: ReactNode }[];
   notice?: ReactNode;
 }) {
-  const supportLinks = appSupportLinks(app);
+  const t = useMessages();
+  const locale = useLocale();
+  const supportLinks = appSupportLinks(app, t);
   const paragraphs = app.description.split(/\n{2,}/).filter((p) => p.trim());
   const allFacts = [
-    { label: "プラットフォーム", value: platform.label },
+    { label: t.app.platform, value: platform.label },
     ...(facts ?? []),
-    ...(app.techStack.length > 0 ? [{ label: "技術スタック", value: <ChipList items={app.techStack} label="技術スタック" /> }] : []),
-    ...(app.tags.length > 0 ? [{ label: "タグ", value: <ChipList items={app.tags} label="タグ" /> }] : []),
-    ...(app.publishedAt ? [{ label: "公開日", value: <time dateTime={app.publishedAt}>{app.publishedAt}</time> }] : []),
+    ...(app.techStack.length > 0 ? [{ label: t.app.techStack, value: <ChipList items={app.techStack} label={t.app.techStack} /> }] : []),
+    ...(app.tags.length > 0 ? [{ label: t.app.tags, value: <ChipList items={app.tags} label={t.app.tags} /> }] : []),
+    ...(app.publishedAt ? [{ label: t.app.publishedAt, value: <time dateTime={app.publishedAt}>{app.publishedAt}</time> }] : []),
   ];
 
   return (
@@ -69,20 +66,20 @@ export function AppDetailLayout({
         {heroMedia && <div className="app-hero__media">{heroMedia}</div>}
         <div className="app-hero__text">
           <p className="app-hero__eyebrow">
-            <Link to={paths.appsPlatform(platform.listPath)}>{platform.listTitle}</Link>
+            <Link to={paths.appsPlatform(platform.listPath)}>{platform.listTitle[locale]}</Link>
           </p>
           <h1 className="app-hero__title">{app.name}</h1>
           <p className="app-hero__tagline">{app.tagline}</p>
-          <p className={`badge badge--status badge--${app.status} app-hero__status`}>{statusText[app.status]}</p>
+          <p className={`badge badge--status badge--${app.status} app-hero__status`}>{t.app.status[app.status]}</p>
         </div>
         {actions && <div className="app-hero__actions">{actions}</div>}
         {notice && <div className="app-hero__notice">{notice}</div>}
       </header>
 
-      <img className="app-detail__thumbnail" src={app.thumbnail} alt={`${app.name} のイメージ`} width={1200} height={675} />
+      <img className="app-detail__thumbnail" src={app.thumbnail} alt={t.app.imageAlt(app.name)} width={1200} height={675} />
 
       <section className="app-section" aria-labelledby="about-app">
-        <h2 id="about-app">このアプリについて</h2>
+        <h2 id="about-app">{t.app.about}</h2>
         {paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
@@ -90,13 +87,13 @@ export function AppDetailLayout({
 
       {app.screenshots.length > 0 && (
         <section className="app-section" aria-labelledby="screenshots">
-          <h2 id="screenshots">スクリーンショット</h2>
+          <h2 id="screenshots">{t.app.screenshots}</h2>
           <Screenshots images={app.screenshots} appName={app.name} />
         </section>
       )}
 
       <section className="app-section" aria-labelledby="app-info">
-        <h2 id="app-info">情報</h2>
+        <h2 id="app-info">{t.app.info}</h2>
         <dl className="facts">
           {allFacts.map(({ label, value }) => (
             <div key={label} className="facts__row">
@@ -109,7 +106,7 @@ export function AppDetailLayout({
 
       {app.links.length > 0 && (
         <section className="app-section" aria-labelledby="app-links">
-          <h2 id="app-links">関連リンク</h2>
+          <h2 id="app-links">{t.app.links}</h2>
           <ul className="link-list">
             {app.links.map((link) => (
               <li key={link.url}>
@@ -125,7 +122,7 @@ export function AppDetailLayout({
 
       {supportLinks.length > 0 && (
         <section className="app-section" aria-labelledby="app-support">
-          <h2 id="app-support">サポート</h2>
+          <h2 id="app-support">{t.app.support}</h2>
           <ul className="link-list">
             {supportLinks.map((link) => (
               <li key={link.to}>

@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties } from "react";
-import { SITE_NAME, SITE_TAGLINE_PHRASES } from "../../site/config";
+import { useMessages } from "../../i18n";
 
 /** 旧サイトの湯気の並び（--i が湯気ごとのアニメーションのずれ） */
 const VAPOUR = [1, 3, 16, 5, 13, 20, 6, 7, 10, 8, 17, 11, 12, 14, 2, 9, 15, 4, 19];
@@ -11,6 +11,7 @@ const VAPOUR = [1, 3, 16, 5, 13, 20, 6, 7, 10, 8, 17, 11, 12, 14, 2, 9, 15, 4, 1
  * JavaScript が無効でも、アニメーション後の状態で表示される。
  */
 export function HelloHero() {
+  const t = useMessages();
   return (
     <section className="hello" aria-labelledby="hello-title">
       <div className="hello__inner">
@@ -19,10 +20,10 @@ export function HelloHero() {
             <span className="hello__title-shadow">HE</span>
             <br />
             LLO.
-            <span className="visually-hidden">（{SITE_NAME}）</span>
+            <span className="visually-hidden">{t.note(t.siteName)}</span>
           </h1>
           <p className="hello__lead">
-            {SITE_TAGLINE_PHRASES.map((phrase, i) => (
+            {t.siteTaglinePhrases.map((phrase, i) => (
               <Fragment key={phrase}>
                 {i > 0 && <wbr />}
                 <span className="hello__phrase">{phrase}</span>
