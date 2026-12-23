@@ -24,6 +24,7 @@ import { contactX as contactXByLocale } from "../src/content/profile";
 import { PREFILL_FIELDS, SUPPORT_TYPES, supportFormName } from "../src/content/support";
 import type { App, DocSection } from "../src/content/types";
 import { messages } from "../src/i18n";
+import { localeRedirectScript } from "../src/i18n/detect";
 import { DEFAULT_LOCALE, LOCALES, localizePath, stripLocale, type Locale, type Localized } from "../src/i18n/locale";
 import { appPlatforms, platformKeys } from "../src/platforms/registry";
 import { APPLE_STANDARD_EULA_URL, SITE_URL, absoluteUrl } from "../src/site/config";
@@ -164,11 +165,16 @@ if (!existsSync(OUT_DIR)) {
 /** 言語の対応（ほかの言語版へのリンク、サイト内リンクの言語、翻訳漏れ） */
 function checkLanguage(page: SitePage, html: string): void {
   const basePath = stripLocale(page.path);
+  check(html.includes(`<script>${localeRedirectScript}</script>`), `${page.path}: 言語を振り分けるスクリプトがありません`);
   if (page.inSitemap) {
     for (const l of LOCALES) {
       const href = absoluteUrl(localizePath(l, basePath));
       check(html.includes(`<link rel="alternate" hrefLang="${l}" href="${href}"/>`), `${page.path}: hreflang="${l}"（${href}）がありません`);
     }
+  }
+  if (page.inSitemap) {
+    const href = absoluteUrl(localizePath("en", basePath));
+    check(html.includes(`<link rel="alternate" hrefLang="x-default" href="${href}"/>`), `${page.path}: hreflang="x-default"（${href}）がありません`);
   }
   const switchTo = basePath === paths.notFound() ? paths.home() : basePath;
   for (const l of LOCALES.filter((l) => l !== page.locale)) {

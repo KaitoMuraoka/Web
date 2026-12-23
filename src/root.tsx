@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { NotFound } from "./components/NotFound";
 import { useLocale, useMessages } from "./i18n";
+import { localeRedirectScript } from "./i18n/detect";
 import "@fontsource/montserrat/latin-500.css";
 import "@fontsource/montserrat/latin-600.css";
 import "@fontsource/montserrat/latin-700.css";
@@ -22,7 +23,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const t = useMessages();
   const locale = useLocale();
   // 404.html は Netlify が「存在しないすべての URL」で返すため、どの URL でも同じ表示になるよう
-  // JavaScript を含めない純粋な静的 HTML として出力する（別の URL でハイドレーションすると不一致が起きるため）。
+  // React のスクリプトを含めない静的 HTML として出力する（別の URL でハイドレーションすると不一致が起きるため）。
   // ブラウザ内での画面遷移で 404 を表示する場合は、これまでどおりスクリプトを残す。
   const isPrerender = typeof document === "undefined";
   const isNotFoundPage = useMatches().some((m) => m.id.endsWith(NOT_FOUND_ROUTE_ID));
@@ -31,6 +32,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: localeRedirectScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
         <meta name="theme-color" content="#7acdee" />

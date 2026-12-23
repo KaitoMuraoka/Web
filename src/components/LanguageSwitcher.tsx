@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router";
+import { rememberLocale } from "../i18n/detect";
 import { localeFromPath, localeInfo, LOCALES, localizePath, stripLocale } from "../i18n/locale";
 import { paths } from "../site/paths";
 
@@ -18,7 +19,14 @@ export function LanguageSwitcher({ className, notFound = false }: { className: s
   // 404 ページは存在しない URL で表示されるので、ほかの言語のトップへ移動する
   const path = notFound ? paths.home() : stripLocale(pathname).replace(/\/?$/, "/");
   return LOCALES.filter((l) => l !== current).map((l) => (
-    <Link key={l} to={{ pathname: localizePath(l, path), search }} className={className} lang={l} hrefLang={l}>
+    <Link
+      key={l}
+      to={{ pathname: localizePath(l, path), search }}
+      className={className}
+      lang={l}
+      hrefLang={l}
+      onClick={() => rememberLocale(l)}
+    >
       <span className="lang-switch__full">{localeInfo[l].name}</span>
       <span className="lang-switch__short" aria-hidden="true">
         {localeInfo[l].shortName}

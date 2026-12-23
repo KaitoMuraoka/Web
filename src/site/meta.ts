@@ -1,6 +1,6 @@
 import type { MetaDescriptor } from "react-router";
 import { messages } from "../i18n";
-import { DEFAULT_LOCALE, localeInfo, LOCALES, localizePath, type Locale } from "../i18n/locale";
+import { localeInfo, LOCALES, localizePath, type Locale } from "../i18n/locale";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from "./config";
 
 /**
@@ -34,11 +34,11 @@ export function pageMeta({
   const fullTitle = title ? `${title} | ${siteName}` : `${siteName} — ${siteTaglinePhrases.join("")}`;
   const urlOf = (l: Locale) => absoluteUrl(localizePath(l, path ?? "/"));
   const url = path === undefined ? undefined : urlOf(locale);
-  // 検索結果に載せるページだけ、ほかの言語版があることを伝える
+  // 検索結果に載せるページだけ、ほかの言語版があることを伝える。日本語以外の人には英語版を出すので、x-default は英語にする
   const alternates =
     path === undefined || noindex
       ? []
-      : [...LOCALES.map((l) => ({ hrefLang: l as string, href: urlOf(l) })), { hrefLang: "x-default", href: urlOf(DEFAULT_LOCALE) }];
+      : [...LOCALES.map((l) => ({ hrefLang: l as string, href: urlOf(l) })), { hrefLang: "x-default", href: urlOf("en") }];
   return [
     { title: fullTitle },
     { name: "description", content: description },
