@@ -88,4 +88,19 @@ export const skills: Translatable<Skill>[] = [
       tags: ["Agent Skills", "GitHub", "Issue"],
     },
   },
+  {
+    slug: "blog-writing-ja",
+    name: "blog-writing-ja",
+    tagline: "テーマやメモから、結論が先に伝わる日本語のブログ記事を一から書く Claude 用スキル",
+    status: "active",
+    order: 6,
+    tags: ["Agent Skills", "ブログ", "日本語"],
+    links: [],
+    url: "https://github.com/KaitoMuraoka/blog-writing-ja",
+    targets: ["Claude"],
+    en: {
+      tagline: "A Claude skill that writes Japanese blog posts from a topic or notes, with the conclusion first",
+      tags: ["Agent Skills", "Blogging", "Japanese"],
+    },
+  },
 ];
